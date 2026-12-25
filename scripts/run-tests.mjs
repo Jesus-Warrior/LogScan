@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process'
 
 const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx'
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
-const run = (cmd, args) => spawnSync(cmd, args, { stdio: 'inherit', shell: false })
+const run = (cmd, args) => spawnSync(cmd, args, { stdio: 'inherit', shell: process.platform === 'win32' })
 
 let status = 1
 try {

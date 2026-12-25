@@ -57,7 +57,7 @@ describe('PCAP utility process IPC', () => {
     await authorize(file)
     const pending = call('pcap:parse', file, 'pcap-test-1')
     const child = app.mock.state.utilityChildren.at(-1)!
-    expect(child.messages).toEqual([{ taskId: 'pcap-test-1', filePath: file }])
+    expect(child.messages).toEqual([{ taskId: 'pcap-test-1', filePath: fs.realpathSync(file) }])
     const result = { total_packets: 1, warnings: [] }
     // Electron UtilityProcess emits the payload directly in the parent process.
     child.emit('message', { type: 'result', taskId: 'pcap-test-1', result })
