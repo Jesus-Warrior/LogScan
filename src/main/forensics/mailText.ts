@@ -68,7 +68,9 @@ const CP1252 = new TextDecoder('windows-1252')
 /** Text of an RTF body. Code pages other than Windows-1252 are only exact for \u escapes. */
 export function rtfToText(input: string): string {
   const rtf = input.slice(0, MAX_BODY_CHARS)
-  const links = [...rtf.matchAll(/\bHYPERLINK\s+(?:"([^"]{1,4000})"|([^\s}"]{1,4000}))/gi)].map((m) => m[1] ?? m[2])
+  const links = [...rtf.matchAll(/\bHYPERLINK\s+(?:\\[a-z]\s+)*(?:"([^"]*)"|([^\s}"]+))/gi)]
+    .map((m) => m[1] ?? m[2])
+    .map((href) => href.length > 4000 ? href.slice(0, 4000) + '…[truncated]' : href)
   const token = /\\([a-z]+)(-?\d+)? ?|\\'([0-9a-f]{2})|\\([^a-z])|([{}])|[\r\n]+|([^\\{}\r\n]+)/gi
   const out: string[] = []
   let state = { skip: false, html: false, uc: 1 }

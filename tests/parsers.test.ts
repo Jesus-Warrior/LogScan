@@ -44,6 +44,21 @@ describe('mail body text', () => {
       .toBe('¿¡ — «x» 90° a b &constructor;')
   })
 
+  it('keeps a long RTF destination and marks its visible truncation', () => {
+    const destination = 'https://phishing.test/' + 'x'.repeat(5000)
+    const rtf = '{\\rtf1{\\field{\\*\\fldinst HYPERLINK "' + destination + '"}{\\fldrslt click}}}'
+    const result = rtfToText(rtf)
+    expect(result).toContain('(' + destination.slice(0, 4000) + '…[truncated])')
+    expect(result).not.toContain(destination)
+  })
+
+  it('extracts the target of an RTF local HYPERLINK', () => {
+    const rtf = '{\\rtf1{\\field{\\*\\fldinst HYPERLINK \\l "seccion"}{\\fldrslt section link}}}'
+    const result = rtfToText(rtf)
+    expect(result).toContain('(seccion)')
+    expect(result).not.toContain('(\\l)')
+  })
+
   it('extracts destinations from nested RTF fields', () => {
     const rtf = '{\\rtf1{\\field{\\*\\fldinst HYPERLINK "https://outer.test"}{\\fldrslt outer {\\field{\\*\\fldinst HYPERLINK "https://inner.test"}{\\fldrslt inner}}}}}'
     const result = rtfToText(rtf)
