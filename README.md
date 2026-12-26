@@ -111,7 +111,7 @@ Inspect files, recover artifacts, hunt indicators, and document chain of custody
 | **Registry Analyzer** *(Windows)* | Parse hives, browse keys, inspect values. |
 | **Email Analyzer** | Nested MIME `.eml` and Outlook `.msg` parsing, recipients (including BCC), message text, and attachment hashes. SPF/DKIM/DMARC and routing hops are extracted from `.eml` or available `.msg` transport headers. |
 
-Analysis is bounded and format dependent. PCAP, Registry, Timeline, and other large-file tools may report partial results at their documented limits. A result should not be treated as complete when the interface displays a warning. The application does not yet replay Registry transaction logs, analyze mixed-link PCAPNG captures, or perform pixel-level ELA/LSB steganography checks.
+Analysis is bounded and format dependent. PCAP, Registry, Timeline, and other large-file tools may report partial results at their documented limits. A result should not be treated as complete when the interface displays a warning. The application analyzes mixed-link PCAPNG captures per interface for Ethernet, raw IP, and Linux cooked frames. It does not yet replay Registry transaction logs or perform pixel-level ELA/LSB steganography checks.
 
 ### 🔍 Investigation
 

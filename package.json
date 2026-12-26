@@ -28,6 +28,7 @@
     "@kenjiuno/decompressrtf": "^0.1.4",
     "@kenjiuno/msgreader": "^1.29.0",
     "better-sqlite3": "^13.2.0",
+    "entities": "^9.0.0",
     "exifreader": "^4.23.7",
     "framer-motion": "^11.5.4",
     "lucide-react": "^0.446.0",

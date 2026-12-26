@@ -1,22 +1,15 @@
+import { decodeHTMLStrict } from 'entities'
 /** Plain-text projections of mail bodies. Both make a single linear pass, because the input is hostile evidence. */
 
 export const MAX_BODY_CHARS = 2_000_000
 
-const NAMED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
-
-function decodeEntities(text: string): string {
-  return text.replace(/&(#x[0-9a-f]{1,6}|#\d{1,7}|amp|lt|gt|quot|apos|nbsp);/gi, (whole, entity: string) => {
-    if (entity[0] !== '#') return NAMED[entity.toLowerCase()]
-    const code = entity[1].toLowerCase() === 'x' ? parseInt(entity.slice(2), 16) : Number(entity.slice(1))
-    return code <= 0x10ffff ? String.fromCodePoint(code) : whole
-  })
-}
+const decodeEntities = (text: string): string => decodeHTMLStrict(text)
 
 /** Keeps link targets next to their text: where a link really points is evidence. */
 export function htmlBodyToText(input: string): string {
   const html = input.slice(0, MAX_BODY_CHARS)
   const out: string[] = []
-  let href = ''
+  const hrefs: string[] = []
   let i = 0
   while (i < html.length) {
     const open = html.indexOf('<', i)
@@ -28,36 +21,54 @@ export function htmlBodyToText(input: string): string {
       continue
     }
     if (!/[a-z/!?]/i.test(html[open + 1] ?? '')) { out.push('<'); i = open + 1; continue }
-    const close = html.indexOf('>', open + 1)
-    if (close < 0) { out.push(html.slice(open)); break }
+    let close = open + 1
+    let quote = ''
+    let valueExpected = false
+    for (; close < html.length; close++) {
+      const ch = html[close]
+      if (quote) { if (ch === quote) quote = ''; continue }
+      if ((ch === '"' || ch === "'") && valueExpected) { quote = ch; valueExpected = false; continue }
+      if (ch === '>') break
+      if (ch === '=') { valueExpected = true; continue }
+      if (!/\s/.test(ch)) valueExpected = false
+    }
+    if (close >= html.length) { out.push(html.slice(open)); break }
     const tag = html.slice(open + 1, close)
     const match = /^(\/?)([a-z0-9]+)/i.exec(tag)
     const closing = match?.[1] === '/'
     const name = match?.[2].toLowerCase() ?? ''
     i = close + 1
     if (!closing && (name === 'script' || name === 'style' || name === 'title')) {
-      const end = new RegExp(`</${name}\\s*>`, 'ig')
+      const end = new RegExp('</' + name + '\\s*>', 'ig')
       end.lastIndex = i
       i = end.exec(html) ? end.lastIndex : html.length
     } else if (name === 'br' || name === 'hr' || (closing && /^(p|div|li|tr|h[1-6])$/.test(name))) {
       out.push('\n')
     } else if (name === 'a' && !closing) {
-      const found = /\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(tag)
-      href = found?.[1] ?? found?.[2] ?? found?.[3] ?? ''
-    } else if (name === 'a' && href) {
-      out.push(` (${href})`)
-      href = ''
+      const attributes = tag.slice(match?.[0].length ?? tag.length)
+      let target = ''
+      for (const [, key, doubleQuoted, singleQuoted, bare] of attributes.matchAll(/([^\s=/"'>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)) {
+        if (key.toLowerCase() === 'href') {
+          target = doubleQuoted ?? singleQuoted ?? bare ?? ''
+          break
+        }
+      }
+      hrefs.push(target)
+    } else if (name === 'a' && hrefs.length) {
+      const href = hrefs.pop()
+      if (href) out.push(' (' + href + ')')
     }
   }
-  return decodeEntities(out.join('')).replace(/[\t\f\v ]+/g, ' ').replace(/ ?\r?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
+  for (const href of hrefs.reverse()) if (href) out.push(' (' + href + ')')
+  return decodeEntities(out.join('')).replace(/[\t\f\v \u00a0]+/g, ' ').replace(/ ?\r?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
 }
-
 const SKIPPED_DESTINATIONS = new Set(['fonttbl', 'colortbl', 'stylesheet', 'info', 'pict', 'object', 'header', 'footer', 'themedata', 'datastore'])
 const CP1252 = new TextDecoder('windows-1252')
 
 /** Text of an RTF body. Code pages other than Windows-1252 are only exact for \u escapes. */
 export function rtfToText(input: string): string {
   const rtf = input.slice(0, MAX_BODY_CHARS)
+  const links = [...rtf.matchAll(/\bHYPERLINK\s+(?:"([^"]{1,4000})"|([^\s}"]{1,4000}))/gi)].map((m) => m[1] ?? m[2])
   const token = /\\([a-z]+)(-?\d+)? ?|\\'([0-9a-f]{2})|\\([^a-z])|([{}])|[\r\n]+|([^\\{}\r\n]+)/gi
   const out: string[] = []
   let state = { skip: false, html: false, uc: 1 }
@@ -89,5 +100,6 @@ export function rtfToText(input: string): string {
       if (rest) emit(rest)
     }
   }
-  return out.join('').replace(/\n{3,}/g, '\n\n').trim()
+  const text = out.join('').replace(/\n{3,}/g, '\n\n').trim()
+  return links.length ? text + (text ? '\n' : '') + links.map((href) => '(' + href + ')').join('\n') : text
 }

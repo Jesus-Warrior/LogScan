@@ -7,7 +7,9 @@ safeStorage.isEncryptionAvailable = () => true
 safeStorage.getSelectedStorageBackend = () => 'gnome_libsecret'
 safeStorage.encryptString = (value) => Buffer.from(value)
 safeStorage.decryptString = (value) => value.toString()
-dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [global.smokePick] })
+const smokeFiles = [process.env.SMOKE_PCAP_PATH, process.env.SMOKE_EMAIL_PATH]
+let nextSmokeFile = 0
+dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [smokeFiles[nextSmokeFile++]] })
 dialog.showMessageBox = async () => ({ response: 0 })
 
 require(process.env.SMOKE_ENTRY || path.join(__dirname, '../../out/main/index.js'))

@@ -1,5 +1,36 @@
 # Changelog
 
+## Unreleased (mail parser hardening, December 25, 2026)
+
+### Implemented
+- Replaced the partial entity table with the strict HTML decoder from the entities package; this decodes punctuation such as inverted exclamation, em dash, guillemets, and degree, and avoids treating names such as &constructor; as object properties.
+- Reworked HTML tag-end scanning so quotes only open after an equals sign, and parse attributes individually so data-href or hrefish cannot be mistaken for href. Non-breaking spaces are normalized in the text projection.
+- Bounded RTF HYPERLINK captures to 4,000 characters to prevent unbounded scanning and preserved destinations from nested RTF fields.
+- Added parser regression cases for each reported malformed-input issue and for the 2,000,000-character body truncation warning.
+- Corrected the Electron smoke fixture flow so the dialog returns an authorized selected file and analysis uses the path returned from the picker.
+
+### Validation
+- Typecheck passed; all 68 tests passed; production build passed; smoke test passed for 21 pages, PCAP worker, and email parser.
+- npm install reported 15 advisories across the complete dependency tree. The production-only audit is checked separately; do not use npm audit fix --force without reviewing the development dependency changes.
+
+## Unreleased (LogScan follow-up, December 25, 2026)
+
+### Implemented in this round
+- Mail HTML text projection now decodes supported accented named entities (including &oacute;, &ntilde;, and &euro;), preserves nested and unterminated link targets, and parses > inside quoted attributes. RTF hyperlink targets are retained in extracted text.
+- .eml and .msg body text and HTML are capped at 2,000,000 characters and report when a body is truncated.
+- Updated GitHub Actions checkout and setup-node references to v7.
+- Updated the README to document per-interface mixed-link PCAPNG support for Ethernet, raw IP, and Linux cooked frames.
+- Removed the obsolete v14-fixes.patch from the repository root.
+- npm audit --omit=dev reports zero production dependency vulnerabilities after the non-forced lockfile update.
+- The Node and web TypeScript checks and production build pass. The build required running outside the read-only sandbox so electron-vite could write its temporary config file. The test suite was not run in this round.
+
+### Still requires implementation or validation
+- Validate REG_BIG_DATA with a real hive and a reference tool; validate .msg RTF behavior with a real message.
+- Manually validate Windows and macOS with their real OS keyrings, and package the app on each platform.
+- Keep .LOG1/.LOG2 transaction-log replay and pixel-based ELA/LSB analysis disclosed as unsupported.
+- Run the full test suite and interface smoke test, plus the configured three-platform CI, after these changes.
+- Replace placeholder application icons before publication.
+
 ## Unreleased (pending items)
 
 - Fixed `REG_BIG_DATA`: the segment list is a bare offset array; only values over 16,344 bytes are treated as `db` records, and each segment is capped at that size.

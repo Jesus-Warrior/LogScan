@@ -14,6 +14,59 @@ describe('mail body text', () => {
       .toBe('&lt;x&gt;\nbank (http://evil.example/?a=1&b=2) a < b')
   })
 
+  it('decodes accented named entities and keeps links with quoted greater-than signs and missing closing tags', () => {
+    expect(htmlBodyToText('<a href="https://x.test/?q=a>b">año &oacute; &ntilde; &euro;'))
+      .toBe('año ó ñ € (https://x.test/?q=a>b)')
+  })
+
+  it('keeps nested links', () => {
+    expect(htmlBodyToText('<a href="https://outer.test"><a href="https://inner.test">label</a></a>'))
+      .toBe('label (https://inner.test) (https://outer.test)')
+  })
+
+  it('keeps hyperlink destinations from RTF fields', () => {
+    expect(rtfToText('{\\rtf1{\\field{\\*\\fldinst HYPERLINK \"https://x.test/?q=a>b\"}{\\fldrslt label}}'))
+      .toContain('(https://x.test/?q=a>b)')
+  })
+
+  it('keeps only the exact href attribute, not similarly named attributes', () => {
+    expect(htmlBodyToText('<a data-href="https://fake.test" hrefish="https://also-fake.test" href="https://real.test">link</a>'))
+      .toBe('link (https://real.test)')
+  })
+
+  it('does not let a stray quote hide following attributes', () => {
+    expect(htmlBodyToText('<a broken" href=https://valid.test>link</a>'))
+      .toBe('link (https://valid.test)')
+  })
+
+  it('decodes punctuation entities and normalizes non-breaking spaces', () => {
+    expect(htmlBodyToText('¿&iexcl; &mdash; &laquo;x&raquo; 90&deg; a&nbsp;b &constructor;'))
+      .toBe('¿¡ — «x» 90° a b &constructor;')
+  })
+
+  it('extracts destinations from nested RTF fields', () => {
+    const rtf = '{\\rtf1{\\field{\\*\\fldinst HYPERLINK "https://outer.test"}{\\fldrslt outer {\\field{\\*\\fldinst HYPERLINK "https://inner.test"}{\\fldrslt inner}}}}}'
+    const result = rtfToText(rtf)
+    expect(result).toContain('(https://outer.test)')
+    expect(result).toContain('(https://inner.test)')
+  })
+
+  it('scans malformed RTF without unbounded hyperlink backtracking', () => {
+    const hostile = '{\\rtf1 ' + ('\\fldinst broken '.repeat(20000)) + 'x'.repeat(500000) + '}'
+    const started = Date.now()
+    rtfToText(hostile)
+    expect(Date.now() - started).toBeLessThan(1000)
+  })
+
+  it('warns when an email body is truncated', async () => {
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mail-limit-')), 'large.eml')
+    fs.writeFileSync(file, 'From: sender@example.test\r\nSubject: Large\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n' + 'x'.repeat(2_000_001))
+    const { parseEmail } = await import('../src/main/forensics/emailParser')
+    const parsed = await parseEmail(file)
+    expect(parsed.body_text).toHaveLength(2_000_000)
+    expect(parsed.warnings.join(' ')).toContain('truncated')
+  })
+
   it('stays fast on hostile markup', () => {
     const started = Date.now()
     htmlBodyToText('<script>'.repeat(100000))

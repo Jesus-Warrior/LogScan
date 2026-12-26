@@ -39,6 +39,14 @@ function addressList(value: { value?: Array<{ name?: string; address?: string }>
   return groups.flatMap(group => group.value ?? []).map(item => item.name ? `${item.name} <${item.address ?? ''}>` : item.address ?? '').filter(Boolean)
 }
 
+function boundBody(text: string, warnings: string[]): string {
+  if (text.length <= MAX_BODY_CHARS) return text
+  if (!warnings.some((warning) => warning.includes('2,000,000-character limit'))) {
+    warnings.push('Message body exceeded the 2,000,000-character limit and was truncated.')
+  }
+  return text.slice(0, MAX_BODY_CHARS)
+}
+
 export async function parseEmail(filePath: string): Promise<ParsedEmail> {
   if (filePath.toLowerCase().endsWith('.msg')) return parseOutlookMsg(filePath)
   // Avoid running html-to-text on untrusted message content. HTML-only messages
@@ -80,12 +88,13 @@ export async function parseEmail(filePath: string): Promise<ParsedEmail> {
     md5: createHash('md5').update(attachment.content).digest('hex'),
     sha256: createHash('sha256').update(attachment.content).digest('hex'),
   }))
-  if (typeof mail.html === 'string' && mail.html.length > MAX_BODY_CHARS) warnings.push('Very large HTML body: the extracted text is truncated.')
+  const bodyHtml = typeof mail.html === 'string' ? boundBody(mail.html, warnings) : ''
+  const bodyText = boundBody(mail.text || (bodyHtml ? htmlBodyToText(bodyHtml) : ''), warnings)
   return {
     subject: mail.subject ?? '', from, to: addressList(mail.to), cc: addressList(mail.cc), bcc: addressList(mail.bcc),
     date: mail.date?.toISOString() ?? get('date'), message_id: mail.messageId ?? get('message-id'),
-    headers, received_chain, body_text: mail.text || (typeof mail.html === 'string' ? htmlBodyToText(mail.html) : ''),
-    body_html: typeof mail.html === 'string' ? mail.html : '', attachments,
+    headers, received_chain, body_text: bodyText,
+    body_html: bodyHtml, attachments,
     authentication, warnings,
   }
 }
@@ -142,18 +151,22 @@ function parseOutlookMsg(filePath: string): ParsedEmail {
   let bodyText = data.body || (bodyHtml ? htmlBodyToText(bodyHtml) : '')
   if (!bodyText && data.compressedRtf?.length) {
     try {
-      bodyText = rtfToText(Buffer.from(decompressRTF(Array.from(data.compressedRtf))).toString('latin1'))
+      const decodedRtf = Buffer.from(decompressRTF(Array.from(data.compressedRtf))).toString('latin1')
+      if (decodedRtf.length > MAX_BODY_CHARS) warnings.push('Message body exceeded the 2,000,000-character limit and was truncated.')
+      bodyText = rtfToText(decodedRtf)
       warnings.push('Body text was extracted from compressed RTF; formatting and some non-Western characters may be lost.')
     } catch {
       warnings.push('The compressed RTF body could not be decoded; the message body is missing.')
     }
   }
+  bodyText = boundBody(bodyText, warnings)
+  const boundedHtml = boundBody(bodyHtml, warnings)
   return {
     subject: data.subject ?? '',
     from: data.senderName ? `${data.senderName}${data.senderSmtpAddress || data.senderEmail ? ` <${data.senderSmtpAddress || data.senderEmail}>` : ''}` : data.senderSmtpAddress || data.senderEmail || '',
     to, cc, bcc, date: firstHeader('date') || data.clientSubmitTime || data.creationTime || '', message_id: data.messageId ?? firstHeader('message-id'),
     headers: parsedHeaders.length ? parsedHeaders : headers, received_chain,
-    body_text: bodyText, body_html: bodyHtml,
+    body_text: bodyText, body_html: boundedHtml,
     attachments, authentication, warnings,
   }
 }
