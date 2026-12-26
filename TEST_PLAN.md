@@ -1,4 +1,4 @@
-# ArtifactScope validation plan
+# LogScan validation plan
 
 Do not use the output as forensic evidence until the applicable checks below pass on the target operating system and the real OS keyring.
 

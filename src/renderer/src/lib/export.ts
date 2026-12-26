@@ -9,11 +9,11 @@ async function unauditedNotice(): Promise<string | null> {
     const { data, error } = await api.integrity.status()
     const status = data as { mode?: string } | null
     if (error || !status || status.mode !== 'protected') {
-      return 'SIN REGISTRO DE AUDITORÍA: ArtifactScope estaba en modo limitado o no pudo verificar el estado de integridad.'
+      return 'SIN REGISTRO DE AUDITORÍA: LogScan estaba en modo limitado o no pudo verificar el estado de integridad.'
     }
     return null
   } catch {
-    return 'SIN REGISTRO DE AUDITORÍA: no se pudo consultar el estado de integridad de ArtifactScope.'
+    return 'SIN REGISTRO DE AUDITORÍA: no se pudo consultar el estado de integridad de LogScan.'
   }
 }
 
@@ -63,7 +63,7 @@ export async function exportCSV(rows: Record<string, unknown>[], baseName: strin
 
 export async function exportJSON(rows: unknown, baseName: string): Promise<string | null> {
   const notice = await unauditedNotice()
-  const json = rowsToJson(notice ? { _artifactscope_export_notice: notice, data: rows } : rows)
+  const json = rowsToJson(notice ? { _logscan_export_notice: notice, data: rows } : rows)
   const name = baseName.endsWith('.json') ? baseName : `${baseName}.json`
   const saved = await saveViaBridge(json, name)
   if (saved) return saved

@@ -12,7 +12,7 @@ try {
 } catch (err) {
   console.error(String(err instanceof Error ? err.message : err))
 } finally {
-  if (!process.env.ARTIFACTSCOPE_SKIP_RESTORE) {
+  if (!process.env.LOGSCAN_SKIP_RESTORE) {
     const restored = run(npx, ['electron-rebuild', '-f', '-w', 'better-sqlite3']).status === 0
     if (!restored) console.error('\nWarning: could not restore the Electron build of better-sqlite3. Run `npm run postinstall` before `npm run dev`.')
   }

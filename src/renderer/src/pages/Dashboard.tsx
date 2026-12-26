@@ -73,8 +73,8 @@ export default function Dashboard(): React.JSX.Element {
     }).finally(() => setLoading(false))
     const syncRecents = () => setRecents(recentFiles())
     syncRecents()
-    window.addEventListener('artifactscope:recents-changed', syncRecents)
-    return () => window.removeEventListener('artifactscope:recents-changed', syncRecents)
+    window.addEventListener('logscan:recents-changed', syncRecents)
+    return () => window.removeEventListener('logscan:recents-changed', syncRecents)
   }, [])
 
   const visibleTools = useMemo(() => TOOLS.filter(tool => {

@@ -53,7 +53,7 @@ function cocoaToDate(sec: number): string {
 }
 
 function copyTempDB(src: string): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'artifactscope-browser-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'logscan-browser-'))
   try { fs.chmodSync(dir, 0o700) } catch { /* Platform may not expose POSIX modes. */ }
   const tmp = path.join(dir, path.basename(src))
   try {

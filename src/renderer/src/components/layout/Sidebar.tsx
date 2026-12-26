@@ -137,8 +137,8 @@ export default function Sidebar(): React.JSX.Element {
   // Listen for pin changes from other components
   useEffect(() => {
     const sync = () => setPins(getPins())
-    window.addEventListener('artifactscope:pins-changed', sync)
-    return () => window.removeEventListener('artifactscope:pins-changed', sync)
+    window.addEventListener('logscan:pins-changed', sync)
+    return () => window.removeEventListener('logscan:pins-changed', sync)
   }, [])
 
   function handleTogglePin(route: string) {

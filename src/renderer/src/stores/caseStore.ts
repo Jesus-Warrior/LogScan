@@ -1,3 +1,4 @@
+import { migrateLegacyStorageKey } from '../lib/storage'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
@@ -20,6 +21,8 @@ interface CaseStore {
   setActiveCase: (c: Case | null) => void
 }
 
+migrateLegacyStorageKey('artifactscope-active-case', 'logscan-active-case')
+
 export const useCaseStore = create<CaseStore>()(
   persist(
     (set) => ({
@@ -27,7 +30,7 @@ export const useCaseStore = create<CaseStore>()(
       setActiveCase: (c) => set({ activeCase: c }),
     }),
     {
-      name: 'artifactscope-active-case',
+      name: 'logscan-active-case',
       partialize: (state) => ({ activeCase: state.activeCase }),
     }
   )

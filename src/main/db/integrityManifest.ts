@@ -5,7 +5,7 @@ import { checkCustodyIntegrity } from './custody'
 
 interface ChainHead { count: number; head: string }
 interface ManifestBody {
-  format: 'ArtifactScope integrity checkpoint'
+  format: 'LogScan integrity checkpoint' | 'ArtifactScope integrity checkpoint'
   version: 1
   created_at: string
   activity: ChainHead
@@ -62,7 +62,7 @@ export function createIntegrityManifest(): IntegrityManifest {
     return { case_id, ...chainHead('custody', case_id) }
   })
   const body: ManifestBody = {
-    format: 'ArtifactScope integrity checkpoint',
+    format: 'LogScan integrity checkpoint',
     version: 1,
     created_at: new Date().toISOString(),
     activity: chainHead('activity'),
@@ -74,7 +74,7 @@ export function createIntegrityManifest(): IntegrityManifest {
 export function verifyIntegrityManifest(value: unknown): ManifestVerification {
   const manifest = value as Partial<IntegrityManifest> | null
   const fail = (reason: string): ManifestVerification => ({ valid: false, reason, activity: { matches: false, expected: null, actual: chainHead('activity'), chain_valid: false }, custody: [], missing_cases: [], new_cases: [] })
-  if (!manifest || manifest.format !== 'ArtifactScope integrity checkpoint' || manifest.version !== 1 || !manifest.activity || !Array.isArray(manifest.custody) || typeof manifest.sha256 !== 'string') return fail('Unsupported or malformed integrity checkpoint.')
+  if (!manifest || (manifest.format !== 'LogScan integrity checkpoint' && manifest.format !== 'ArtifactScope integrity checkpoint') || manifest.version !== 1 || !manifest.activity || !Array.isArray(manifest.custody) || typeof manifest.sha256 !== 'string') return fail('Unsupported or malformed integrity checkpoint.')
   if (!Number.isSafeInteger(manifest.activity.count) || typeof manifest.activity.head !== 'string' || manifest.custody.some(item => !item || typeof item.case_id !== 'string' || !Number.isSafeInteger(item.count) || typeof item.head !== 'string')) return fail('Checkpoint chain fields are malformed.')
   const body: ManifestBody = { format: manifest.format, version: 1, created_at: String(manifest.created_at ?? ''), activity: manifest.activity, custody: manifest.custody }
   if (!/^[a-f0-9]{64}$/i.test(manifest.sha256) || checksum(body) !== manifest.sha256.toLowerCase()) return fail('The checkpoint file checksum is invalid or the file was edited.')

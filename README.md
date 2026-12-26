@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🛡️ ArtifactScope
+# 🛡️ LogScan
 
 ### Cross-platform digital forensics — entirely on your machine.
 
@@ -54,7 +54,7 @@ Inspect files, recover artifacts, hunt indicators, and document chain of custody
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────────┐
-│  ▤ ArtifactScope    [⌘K Search tools, jump anywhere…]    Case · #2026-001  ?    │
+│  ▤ LogScan    [⌘K Search tools, jump anywhere…]    Case · #2026-001  ?    │
 ├──────────────┬──────────────────────────────────────────────────────────────────┤
 │ Overview     │   Open Cases   Critical    Hash DB     Known Bad                 │
 │   Dashboard  │      4            1         12,481        37                     │
@@ -172,8 +172,8 @@ Press <kbd>?</kbd> anytime for the full cheat-sheet. Highlights:
 ### Install & Run
 
 ```bash
-git clone https://github.com/at0m-b0mb/ArtifactScope.git
-cd ArtifactScope
+git clone https://github.com/Jesus-Warrior/LogScan.git
+cd LogScan
 npm install
 npm run dev
 ```
@@ -201,7 +201,7 @@ npm test              # Vitest suite (integrity, migration, IPC guards, reports,
 npm run check         # typecheck + tests
 ```
 
-`npm test` temporarily rebuilds `better-sqlite3` for plain Node (tests run outside Electron) and restores the Electron build afterwards (`electron-builder install-app-deps`). If that restore step is interrupted, run `npm run postinstall` once before `npm run dev`. Set `ARTIFACTSCOPE_SKIP_RESTORE=1` to skip the restore (CI).
+`npm test` temporarily rebuilds `better-sqlite3` for plain Node (tests run outside Electron) and restores the Electron build afterwards (`electron-builder install-app-deps`). If that restore step is interrupted, run `npm run postinstall` once before `npm run dev`. Set `LOGSCAN_SKIP_RESTORE=1` to skip the restore (CI).
 
 The regression tests encode the attacks found during the audit: forged SHA-256 rows appended after HMAC protection, whole chains downgraded to v1, deleting the boundary marker or key to "launder" a chain, forged evidence-intake records, writes to arbitrary settings keys, and unauthorised file paths.
 
@@ -237,14 +237,14 @@ The regression tests encode the attacks found during the audit: forged SHA-256 r
 
 ## 🔐 Privacy & Data
 
-- All databases live under the OS-appropriate user-data directory (`~/Library/Application Support/ArtifactScope`, `%APPDATA%\ArtifactScope`, `~/.config/ArtifactScope`).
+- All databases live under the OS-appropriate user-data directory (`~/Library/Application Support/LogScan`, `%APPDATA%\LogScan`, `~/.config/LogScan`). Existing user data is copied into the LogScan profile on first launch; the previous profile is retained.
 - **No telemetry.** No background network calls unless you configure an external integration (e.g., VirusTotal API key in Settings).
 - Custody and activity rows are HMAC-chained and append-only, and each chain has a signed head hash and row count that detect deletion of its tail or all rows. Evidence intake (path, MD5, SHA-256, size) is written to custody and reports compare the file against that original record. The `evidence` table itself is not chained. Databases created before HMAC protection keep their SHA-256-only custody rows as *legacy, unauthenticated* history.
 - Image Forensics shows GPS coordinates as text only; no map tile or iframe is loaded, so evidence coordinates never leave the machine.
-- The boundary and chain heads are authenticated with a key stored in the OS secure store. On upgrade, ArtifactScope first verifies the existing chains and then records their current heads; this cannot reveal a tail deletion made before that first anchoring. The single-database design also cannot distinguish a legacy database from one where the database, key, and boundary were all deleted or replaced together. For stronger provenance, preserve reports and exported head hashes outside the workstation.
+- The boundary and chain heads are authenticated with a key stored in the OS secure store. On upgrade, LogScan first verifies the existing chains and then records their current heads; this cannot reveal a tail deletion made before that first anchoring. The single-database design also cannot distinguish a legacy database from one where the database, key, and boundary were all deleted or replaced together. For stronger provenance, preserve reports and exported head hashes outside the workstation.
 - Activity Log can export and verify an integrity checkpoint outside the database. Store it on separate trusted media or a controlled evidence repository and compare it after restoring a database. The checkpoint JSON has an unkeyed digest for corruption detection; the trust comes from preserving the exported file separately, not from that digest.
-- If the OS keyring is unavailable, ArtifactScope enters limited mode: queries and standalone analysis remain available, case/evidence writes are blocked, and reports containing case evidence cannot be generated. A permanent banner identifies the cause, affected case, database path, and how to configure the system keyring. Any standalone analysis in this mode has no trustworthy audit record; retain its output with that limitation clearly stated.
-- When upgrading an older database that has a key but no chain boundary, ArtifactScope verifies the existing HMAC chains and asks before recording the boundary. It rejects chains that fail verification or contain unauthenticated rows after HMAC protection began; verified pre-HMAC legacy custody is retained and labeled unauthenticated.
+- If the OS keyring is unavailable, LogScan enters limited mode: queries and standalone analysis remain available, case/evidence writes are blocked, and reports containing case evidence cannot be generated. A permanent banner identifies the cause, affected case, database path, and how to configure the system keyring. Any standalone analysis in this mode has no trustworthy audit record; retain its output with that limitation clearly stated.
+- When upgrading an older database that has a key but no chain boundary, LogScan verifies the existing HMAC chains and asks before recording the boundary. It rejects chains that fail verification or contain unauthenticated rows after HMAC protection began; verified pre-HMAC legacy custody is retained and labeled unauthenticated.
 - Generated PDF reports are local files you choose to share, not auto-uploaded.
 
 ---
@@ -300,7 +300,7 @@ Issues and PRs welcome. Please:
 
 ## 📄 License
 
-[MIT](./LICENSE) © ArtifactScope contributors.
+[MIT](./LICENSE) © LogScan contributors.
 
 ---
 

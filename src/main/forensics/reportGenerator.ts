@@ -172,7 +172,7 @@ export async function generateReport(opts: ReportOptions): Promise<string> {
       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
     </svg>
   </div>
-  <h1>ArtifactScope</h1>
+  <h1>LogScan</h1>
   <h2>${esc(title)}</h2>
   <table>
     <tr><td>Case Name:</td><td><strong>${esc(caseData.name)}</strong></td></tr>
@@ -192,7 +192,7 @@ export async function generateReport(opts: ReportOptions): Promise<string> {
 ${opts.executive_summary
   ? `<div class="narrative">${nl2br(opts.executive_summary)}</div>`
   : `<p>${esc(caseData.description || 'No description provided.')}</p>
-     <p>This report records case data and findings entered or produced in ArtifactScope ${esc(appVersion)}. Review the methods and underlying evidence independently before relying on conclusions.</p>`
+     <p>This report records case data and findings entered or produced in LogScan ${esc(appVersion)}. Review the methods and underlying evidence independently before relying on conclusions.</p>`
 }
 
 ${opts.findings ? `
@@ -255,7 +255,7 @@ ${activityLog.length === 0 ? '<p style="color:#888">No activity entries recorded
 
 <!-- Footer -->
 <div class="footer">
-  <span>ArtifactScope ${esc(appVersion)} — ${esc(classification)}</span>
+  <span>LogScan ${esc(appVersion)} — ${esc(classification)}</span>
   <span>Case #${esc(caseData.case_number)} — ${now}</span>
 </div>
 

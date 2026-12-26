@@ -1,9 +1,9 @@
 {
-  "name": "artifactscope",
+  "name": "logscan",
   "version": "1.0.0",
-  "description": "ArtifactScope — Cross-Platform Digital Forensics Toolkit for Forensic Officers",
+  "description": "LogScan — Cross-Platform Digital Forensics Toolkit for Forensic Officers",
   "main": "./out/main/index.js",
-  "author": "ArtifactScope",
+  "author": "LogScan",
   "license": "MIT",
   "scripts": {
     "start": "electron-vite preview",

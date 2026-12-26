@@ -141,7 +141,7 @@ export default function ActivityLog(): React.JSX.Element {
 
       {/* Integrity result */}
       <Card className="border-surface-4">
-        <p className="text-xs text-muted">An external checkpoint records the current chain heads and case custody counts. Save it outside this device’s ArtifactScope data folder and export a fresh one after legitimate case activity.</p>
+        <p className="text-xs text-muted">An external checkpoint records the current chain heads and case custody counts. Save it outside this device’s LogScan data folder and export a fresh one after legitimate case activity.</p>
       </Card>
       {manifestResult && (
         <Card className={manifestResult.valid ? 'border-success/30' : 'border-danger/40'}>

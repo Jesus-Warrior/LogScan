@@ -123,11 +123,27 @@ describe('startup protection', () => {
 })
 
 describe('external integrity checkpoint', () => {
+  it('continues to verify checkpoints exported by the previous product name', async () => {
+    const app = await loadApp(); app.integrity.initializeIntegrityKey()
+    const manifestModule = await import('../src/main/db/integrityManifest')
+    const current = manifestModule.createIntegrityManifest()
+    const legacyBody = {
+      format: 'ArtifactScope integrity checkpoint',
+      version: current.version,
+      created_at: current.created_at,
+      activity: current.activity,
+      custody: current.custody,
+    }
+    const { createHash } = await import('crypto')
+    const legacy = { ...legacyBody, sha256: createHash('sha256').update(JSON.stringify(legacyBody)).digest('hex') }
+    expect(manifestModule.verifyIntegrityManifest(legacy).valid).toBe(true)
+  })
+
   it('remains valid after normal appends and rejects a restored older chain', async () => {
     const app = await loadApp(); app.integrity.initializeIntegrityKey()
     app.activity.addActivity('case_open', 'Case opened')
     app.getDB().pragma('wal_checkpoint(TRUNCATE)')
-    const oldDatabase = Buffer.from((await import('fs')).readFileSync(`${app.userData}/artifactscope.db`))
+    const oldDatabase = Buffer.from((await import('fs')).readFileSync(`${app.userData}/logscan.db`))
     app.activity.addActivity('file_hash', 'File hashed')
     const manifestModule = await import('../src/main/db/integrityManifest')
     const manifest = manifestModule.createIntegrityManifest()
@@ -136,7 +152,7 @@ describe('external integrity checkpoint', () => {
 
     app.getDB().close()
     const fs = await import('fs')
-    fs.writeFileSync(`${app.userData}/artifactscope.db`, oldDatabase)
+    fs.writeFileSync(`${app.userData}/logscan.db`, oldDatabase)
     const restored = await loadApp({ userData: app.userData })
     restored.integrity.initializeIntegrityKey()
     const verifier = await import('../src/main/db/integrityManifest')

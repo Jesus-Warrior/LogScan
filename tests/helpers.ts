@@ -13,7 +13,7 @@ export interface AppOptions { keyring?: boolean; backend?: string; userData?: st
 export async function loadApp(options: AppOptions = {}) {
   vi.resetModules()
   const mock = await import('./mocks/electron')
-  const userData = options.userData ?? fs.mkdtempSync(path.join(os.tmpdir(), 'artifactscope-test-'))
+  const userData = options.userData ?? fs.mkdtempSync(path.join(os.tmpdir(), 'logscan-test-'))
   mock.state.userData = userData
   mock.state.keyring = options.keyring ?? true
   mock.state.backend = options.backend ?? 'gnome_libsecret'
@@ -40,7 +40,7 @@ export function newCase(app: App, number = 'C-1', name = 'Case') {
 }
 
 export function tempFile(contents: string | Buffer, name = 'evidence.bin'): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'artifactscope-file-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'logscan-file-'))
   const file = path.join(dir, name)
   fs.writeFileSync(file, contents)
   return file

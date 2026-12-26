@@ -40,14 +40,14 @@ function markIntegrityFailure(reason: string, caseId: string | null = null): voi
     mode: 'limited',
     reason,
     caseId: caseId ?? current.caseId,
-    databasePath: path.join(app.getPath('userData'), 'artifactscope.db'),
+    databasePath: path.join(app.getPath('userData'), 'logscan.db'),
   })
 }
 
 function parsePCAPInUtility(filePath: string, taskId: string, sender: Electron.WebContents): Promise<PCAPResult> {
   if (!taskId || taskId.length > 128) return Promise.reject(new Error('Invalid PCAP job identifier.'))
   if (pcapJobs.has(taskId)) return Promise.reject(new Error('A PCAP job with this identifier is already running.'))
-  const child = utilityProcess.fork(path.join(__dirname, 'pcapWorker.js'), [], { serviceName: 'ArtifactScope PCAP Analysis' })
+  const child = utilityProcess.fork(path.join(__dirname, 'pcapWorker.js'), [], { serviceName: 'LogScan PCAP Analysis' })
   pcapJobs.set(taskId, { child, ownerId: sender.id })
 
   return new Promise((resolve, reject) => {
@@ -92,7 +92,7 @@ function assertAuthorizedPath(filePath: string): string {
     const relative = path.relative(root, resolved)
     return relative === '' || (!relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative))
   })
-  if (!authorizedFiles.has(resolved) && !insideGrantedDirectory) throw new Error('Select this file or folder through ArtifactScope before using it.')
+  if (!authorizedFiles.has(resolved) && !insideGrantedDirectory) throw new Error('Select this file or folder through LogScan before using it.')
   return resolved
 }
 
@@ -119,7 +119,7 @@ export function registerIPCHandlers(): void {
   ipcMain.handle('integrity:export-manifest', () => wrap(async () => {
     if (!integrityWritesAvailable()) throw new Error('Cannot export a trusted checkpoint while integrity protection is unavailable.')
     const win = BrowserWindow.getFocusedWindow()
-    const options = { defaultPath: path.join(app.getPath('documents'), 'ArtifactScope-integrity.json'), filters: [{ name: 'Integrity checkpoint', extensions: ['json'] }] }
+    const options = { defaultPath: path.join(app.getPath('documents'), 'LogScan-integrity.json'), filters: [{ name: 'Integrity checkpoint', extensions: ['json'] }] }
     const saved = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options)
     if (saved.canceled || !saved.filePath) return null
     const userData = path.resolve(app.getPath('userData'))
@@ -129,7 +129,7 @@ export function registerIPCHandlers(): void {
     const realOutput = fs.existsSync(output) ? fs.realpathSync(output) : path.join(realParent, path.basename(output))
     const relative = path.relative(realUserData, realOutput)
     if (relative === '' || (!relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative))) {
-      throw new Error('Save the checkpoint outside ArtifactScope’s database folder so it can detect an older database being restored.')
+      throw new Error('Save the checkpoint outside LogScan’s database folder so it can detect an older database being restored.')
     }
     fs.writeFileSync(output, JSON.stringify(createIntegrityManifest(), null, 2), { encoding: 'utf8', mode: 0o600 })
     return output
@@ -311,7 +311,7 @@ export function registerIPCHandlers(): void {
     delete s.vt_api_key
     delete s.integrity_hmac_key
     // inject runtime info
-    return { ...s, vt_api_key: '', vt_api_key_configured: String(keyConfigured), db_path: path.join(app.getPath('userData'), 'artifactscope.db'), app_version: app.getVersion() }
+    return { ...s, vt_api_key: '', vt_api_key_configured: String(keyConfigured), db_path: path.join(app.getPath('userData'), 'logscan.db'), app_version: app.getVersion() }
   }))
   ipcMain.handle('settings:set', (_, data: Record<string, string>) => wrap(() => {
     const { vt_api_key, clear_vt_api_key, ...regularSettings } = data
@@ -370,10 +370,10 @@ export function registerIPCHandlers(): void {
     const selected = listBrowserProfiles().find(profile => profile.profilePath === profilePath && profile.browser === browser)
     if (!selected) throw new Error('Select a browser profile from the list before analyzing it.')
     const win = BrowserWindow.getFocusedWindow()
-    if (!win) throw new Error('A focused ArtifactScope window is required to analyze this profile.')
+    if (!win) throw new Error('A focused LogScan window is required to analyze this profile.')
     const confirmation = await dialog.showMessageBox(win, {
       type: 'warning', title: 'Analyze browser profile?',
-      message: `ArtifactScope will read browser artifacts from the ${browser} profile “${selected.name}”.`,
+      message: `LogScan will read browser artifacts from the ${browser} profile “${selected.name}”.`,
       detail: 'This may include history, downloads, bookmarks, searches, and cookies. Continue only when authorized.',
       buttons: ['Analyze', 'Cancel'], defaultId: 1, cancelId: 1, noLink: true,
     })
@@ -402,11 +402,11 @@ export function registerIPCHandlers(): void {
   }))
   ipcMain.handle('browser:collect', () => wrap(async () => {
     const win = BrowserWindow.getFocusedWindow()
-    if (!win) throw new Error('A focused ArtifactScope window is required to collect browser artifacts.')
+    if (!win) throw new Error('A focused LogScan window is required to collect browser artifacts.')
     const confirmation = await dialog.showMessageBox(win, {
       type: 'warning',
       title: 'Analyze browser profiles?',
-      message: 'ArtifactScope will read browser history, downloads, bookmarks, searches, and cookies from detected profiles.',
+      message: 'LogScan will read browser history, downloads, bookmarks, searches, and cookies from detected profiles.',
       detail: 'Continue only when you are authorized to examine this data.',
       buttons: ['Analyze', 'Cancel'],
       defaultId: 1,
@@ -595,7 +595,7 @@ export function registerIPCHandlers(): void {
       await win.loadFile(source)
       const pdfBuffer = await win.webContents.printToPDF({ printBackground: true, pageSize: 'A4' })
       const parent = BrowserWindow.getFocusedWindow()
-      const saveOptions = { defaultPath: 'ArtifactScope_Report.pdf', filters: [{ name: 'PDF', extensions: ['pdf'] }] }
+      const saveOptions = { defaultPath: 'LogScan_Report.pdf', filters: [{ name: 'PDF', extensions: ['pdf'] }] }
       const save = parent ? await dialog.showSaveDialog(parent, saveOptions) : await dialog.showSaveDialog(saveOptions)
       if (save.canceled || !save.filePath) return null
       fs.writeFileSync(save.filePath, pdfBuffer)

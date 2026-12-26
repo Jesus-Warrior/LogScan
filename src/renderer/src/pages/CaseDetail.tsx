@@ -173,7 +173,7 @@ export default function CaseDetail(): React.JSX.Element {
             <Input label="Source Path" value={addForm.source_path} readOnly placeholder="Choose the evidence file" className="flex-1" />
             <Button type="button" variant="outline" onClick={chooseEvidenceFile}>Choose file</Button>
           </div>
-          <p className="text-xs text-muted">When a source path is provided, ArtifactScope calculates MD5, SHA-256, and size from the file before recording it.</p>
+          <p className="text-xs text-muted">When a source path is provided, LogScan calculates MD5, SHA-256, and size from the file before recording it.</p>
           <Textarea label="Notes" value={addForm.notes} onChange={e => setAddForm(p=>({...p,notes:e.target.value}))} rows={2} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={() => setShowAddEvidence(false)}>Cancel</Button>

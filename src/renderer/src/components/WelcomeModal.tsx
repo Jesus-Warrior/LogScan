@@ -32,7 +32,7 @@ export function WelcomeModal(): React.JSX.Element {
         <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-primary-600 to-accent-500 mb-3">
           <Shield className="w-6 h-6 text-white" />
         </div>
-        <h2 className="text-xl font-bold text-white">Welcome to ArtifactScope</h2>
+        <h2 className="text-xl font-bold text-white">Welcome to LogScan</h2>
         <p className="text-sm text-muted mt-1">Cross-platform digital forensics — entirely on your machine.</p>
       </div>
 

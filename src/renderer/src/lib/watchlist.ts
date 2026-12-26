@@ -26,7 +26,7 @@ export function getWatchlist(): WatchItem[] {
 
 export function saveWatchlist(items: WatchItem[]): void {
   writeLS(KEY, items)
-  window.dispatchEvent(new CustomEvent('artifactscope:watchlist-changed'))
+  window.dispatchEvent(new CustomEvent('logscan:watchlist-changed'))
 }
 
 export function addWatchItem(input: Omit<WatchItem, 'id' | 'added_at' | 'hit_count'>): WatchItem {

@@ -49,8 +49,8 @@ export default function Watchlist(): React.JSX.Element {
 
   useEffect(() => {
     sync()
-    window.addEventListener('artifactscope:watchlist-changed', sync)
-    return () => window.removeEventListener('artifactscope:watchlist-changed', sync)
+    window.addEventListener('logscan:watchlist-changed', sync)
+    return () => window.removeEventListener('logscan:watchlist-changed', sync)
   }, [])
 
   function handleAdd(e: React.FormEvent) {

@@ -7,7 +7,7 @@ export function logActivity(eventType: string, description: string, caseId?: str
   try {
     addActivity(eventType, description, caseId, details)
   } catch (error) {
-    console.error('[ArtifactScope] Audit event could not be written:', eventType, error)
+    console.error('[LogScan] Audit event could not be written:', eventType, error)
     const cause = error instanceof Error ? error.message : String(error)
     const message = `No se pudo guardar un evento en el registro de auditoría: ${cause}`
     disableIntegrityWrites()

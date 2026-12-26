@@ -10,7 +10,7 @@ export function getDB(): Database.Database {
 
 export function initDB(): void {
   const userDataPath = app.getPath('userData')
-  const dbPath = path.join(userDataPath, 'artifactscope.db')
+  const dbPath = path.join(userDataPath, 'logscan.db')
 
   db = new Database(dbPath)
   db.pragma('journal_mode = WAL')

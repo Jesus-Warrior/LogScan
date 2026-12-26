@@ -1,7 +1,33 @@
 // Lightweight localStorage helpers for UI preferences and recents.
 // All renderer-only state; persistent server state stays in SQLite via main.
 
-const PREFIX = 'artifactscope:'
+const PREFIX = 'logscan:'
+const LEGACY_PREFIX = 'artifactscope:'
+
+function migrateLegacyPreferences(): void {
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i)
+      if (!key?.startsWith(LEGACY_PREFIX)) continue
+      const currentKey = PREFIX + key.slice(LEGACY_PREFIX.length)
+      if (localStorage.getItem(currentKey) == null) {
+        const value = localStorage.getItem(key)
+        if (value != null) localStorage.setItem(currentKey, value)
+      }
+      localStorage.removeItem(key)
+    }
+  } catch { /* Storage may be unavailable during startup. */ }
+}
+
+export function migrateLegacyStorageKey(legacyKey: string, currentKey: string): void {
+  try {
+    const oldValue = localStorage.getItem(legacyKey)
+    if (localStorage.getItem(currentKey) == null && oldValue != null) localStorage.setItem(currentKey, oldValue)
+    localStorage.removeItem(legacyKey)
+  } catch { /* Storage may be unavailable during startup. */ }
+}
+
+migrateLegacyPreferences()
 
 export function readLS<T>(key: string, fallback: T): T {
   try {
@@ -46,12 +72,12 @@ export function pushRecentFile(entry: Omit<RecentFile, 'at'>): void {
   const list = recentFiles().filter(r => r.path !== next.path)
   list.unshift(next)
   writeLS(RECENT_KEY, list.slice(0, RECENT_LIMIT))
-  window.dispatchEvent(new CustomEvent('artifactscope:recents-changed'))
+  window.dispatchEvent(new CustomEvent('logscan:recents-changed'))
 }
 
 export function clearRecentFiles(): void {
   writeLS(RECENT_KEY, [])
-  window.dispatchEvent(new CustomEvent('artifactscope:recents-changed'))
+  window.dispatchEvent(new CustomEvent('logscan:recents-changed'))
 }
 
 // ── Recent pages (for quick navigation) ────────────────────────────────────
@@ -81,7 +107,7 @@ export function getAccent(): Accent { return readLS<Accent>(ACCENT_KEY, 'lime') 
 export function setAccent(a: Accent): void {
   writeLS(ACCENT_KEY, a)
   applyAccent(a)
-  window.dispatchEvent(new CustomEvent('artifactscope:accent-changed'))
+  window.dispatchEvent(new CustomEvent('logscan:accent-changed'))
 }
 
 export function applyAccent(a: Accent): void {
@@ -105,7 +131,7 @@ export function togglePin(route: string): string[] {
   const list = getPins()
   const next = list.includes(route) ? list.filter(r => r !== route) : [...list, route]
   writeLS(PINS_KEY, next)
-  window.dispatchEvent(new CustomEvent('artifactscope:pins-changed'))
+  window.dispatchEvent(new CustomEvent('logscan:pins-changed'))
   return next
 }
 export function isPinned(route: string): boolean { return getPins().includes(route) }

@@ -322,7 +322,7 @@ export default function Settings(): React.JSX.Element {
 
       {/* About */}
       <Card>
-        <CardHeader><CardTitle>About ArtifactScope</CardTitle></CardHeader>
+        <CardHeader><CardTitle>About LogScan</CardTitle></CardHeader>
         <div className="space-y-1.5 text-sm">
           <div className="flex justify-between"><span className="text-muted">Version</span><span className="text-white">{appVersion || '1.0.0'}</span></div>
           <div className="flex justify-between"><span className="text-muted">Stack</span><span className="text-white">Electron + React + TypeScript + SQLite</span></div>

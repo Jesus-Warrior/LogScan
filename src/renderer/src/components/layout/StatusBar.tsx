@@ -57,7 +57,7 @@ export default function StatusBar(): React.JSX.Element {
         <span className="text-muted/40">|</span>
         <span className="flex items-center gap-1">
           <HardDrive className="w-3 h-3" />
-          ArtifactScope · Local workspace
+          LogScan · Local workspace
         </span>
       </div>
     </div>

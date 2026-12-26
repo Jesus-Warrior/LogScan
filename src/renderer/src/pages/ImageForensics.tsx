@@ -140,7 +140,7 @@ export default function ImageForensics(): React.JSX.Element {
                     { key: 'Altitude', value: result.gps.alt != null ? `${result.gps.alt.toFixed(1)} m` : '—' },
                   ]} columns={2} mono />
                   <p className="mt-4 text-xs text-text-tertiary">
-                    Coordinates are shown locally. ArtifactScope does not load map content or send these coordinates to a third party.
+                    Coordinates are shown locally. LogScan does not load map content or send these coordinates to a third party.
                   </p>
                 </Card>
               </TabsContent>

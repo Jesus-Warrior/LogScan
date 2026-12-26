@@ -8,8 +8,23 @@ import { checkCustodyIntegrity } from './db/custody'
 import { assessBoundaryMigration, performBoundaryMigration } from './db/migration'
 import { registerIPCHandlers } from './ipc'
 import { setIntegrityRuntimeStatus } from './integrityStatus'
+import { migrateLegacyUserData } from './userDataMigration'
 
 let mainWindow: BrowserWindow | null = null
+
+// The OS keyring files the encryption key under the app name, so the internal name stays the
+// original one: renaming it would make the existing integrity key unreadable. The data folder is
+// LogScan's own. This runs before 'ready' so Chromium loads the copied "Local State" (Windows).
+const userDataPath = app.getPath('userData')
+const keyringName = app.getName() === 'LogScan' ? 'ArtifactScope' : 'artifactscope'
+app.setName(keyringName)
+app.setPath('userData', userDataPath)
+let profileMigrationError: unknown = null
+try {
+  migrateLegacyUserData(userDataPath, app.getPath('appData'))
+} catch (error) {
+  profileMigrationError = error
+}
 
 function createWindow(): BrowserWindow {
   mainWindow = new BrowserWindow({
@@ -57,7 +72,8 @@ function createWindow(): BrowserWindow {
 }
 
 app.whenReady().then(async () => {
-  electronApp.setAppUserModelId('io.artifactscope.app')
+  if (profileMigrationError) throw profileMigrationError
+  electronApp.setAppUserModelId('io.logscan.app')
 
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)
@@ -71,7 +87,7 @@ app.whenReady().then(async () => {
   ipcMain.on('window:close', () => mainWindow?.close())
 
   initDB()
-  const databasePath = join(app.getPath('userData'), 'artifactscope.db')
+  const databasePath = join(app.getPath('userData'), 'logscan.db')
   setIntegrityRuntimeStatus({ mode: 'protected', reason: null, caseId: null, databasePath })
   let invalidCustodyCase: string | null = null
   try {
@@ -102,7 +118,7 @@ app.whenReady().then(async () => {
             type: 'warning',
             title: 'Actualizar ancla de integridad',
             message: 'Esta base verificada todavía no tiene el marcador de corte de integridad.',
-            detail: `ArtifactScope comprobó las cadenas existentes. Si confirmas, guardará un marcador autenticado para esta instalación. Conserva una copia de los informes anteriores fuera de este equipo.${legacyNote}`,
+            detail: `LogScan comprobó las cadenas existentes. Si confirmas, guardará un marcador autenticado para esta instalación. Conserva una copia de los informes anteriores fuera de este equipo.${legacyNote}`,
             buttons: ['Verificar y actualizar', 'Abrir en modo limitado'],
             defaultId: 1,
             cancelId: 1,
@@ -117,7 +133,7 @@ app.whenReady().then(async () => {
               disableIntegrityWrites()
               const migrationDetail = migrationError instanceof Error ? migrationError.message : String(migrationError)
               setIntegrityRuntimeStatus({ mode: 'limited', reason: migrationDetail, caseId: invalidCustodyCase, databasePath })
-              await dialog.showMessageBox({ type: 'error', title: 'No se pudo actualizar la protección', message: 'ArtifactScope seguirá en modo limitado.', detail: migrationDetail, buttons: ['Continuar'] })
+              await dialog.showMessageBox({ type: 'error', title: 'No se pudo actualizar la protección', message: 'LogScan seguirá en modo limitado.', detail: migrationDetail, buttons: ['Continuar'] })
             }
           }
         } else {
@@ -126,21 +142,21 @@ app.whenReady().then(async () => {
             type: 'error',
             title: 'No se puede migrar el ancla de integridad',
             message: 'Una o más cadenas no se pudieron validar con la clave protegida existente.',
-            detail: `${assessment.reasons.join('\n')}\n\nNo se creó un marcador nuevo. ArtifactScope seguirá en modo limitado para evitar legitimar registros alterados. Antes de restaurar una copia, conserva el archivo actual: ${join(app.getPath('userData'), 'artifactscope.db')}`,
+            detail: `${assessment.reasons.join('\n')}\n\nNo se creó un marcador nuevo. LogScan seguirá en modo limitado para evitar legitimar registros alterados. Antes de restaurar una copia, conserva el archivo actual: ${join(app.getPath('userData'), 'logscan.db')}`,
             buttons: ['Continuar'],
           })
         }
       } catch (verificationError) {
         const verificationDetail = verificationError instanceof Error ? verificationError.message : String(verificationError)
         setIntegrityRuntimeStatus({ mode: 'limited', reason: verificationDetail, caseId: invalidCustodyCase, databasePath })
-        await dialog.showMessageBox({ type: 'error', title: 'No se pudo verificar la base', message: 'No se creó un marcador nuevo. ArtifactScope seguirá en modo limitado.', detail: verificationDetail, buttons: ['Continuar'] })
+        await dialog.showMessageBox({ type: 'error', title: 'No se pudo verificar la base', message: 'No se creó un marcador nuevo. LogScan seguirá en modo limitado.', detail: verificationDetail, buttons: ['Continuar'] })
       }
     }
     if (!handled) {
       await dialog.showMessageBox({
         type: 'warning',
         title: 'Protección de integridad no disponible',
-        message: 'ArtifactScope iniciará en modo limitado.',
+        message: 'LogScan iniciará en modo limitado.',
         detail: `${detail}\n\nLa protección no se volverá a inicializar automáticamente. Configura el llavero del sistema o restaura una copia íntegra para habilitar las operaciones protegidas.`,
         buttons: ['Continuar'],
       })
@@ -154,7 +170,7 @@ app.whenReady().then(async () => {
   })
 }).catch(async (err) => {
   const detail = err instanceof Error ? err.message : String(err)
-  await dialog.showMessageBox({ type: 'error', title: 'No se pudo iniciar ArtifactScope', message: detail })
+  await dialog.showMessageBox({ type: 'error', title: 'No se pudo iniciar LogScan', message: detail })
   app.quit()
 })
 
