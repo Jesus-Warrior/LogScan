@@ -176,7 +176,7 @@ export default function Sidebar(): React.JSX.Element {
             <div className="w-6 h-6 rounded-md bg-primary-500/15 border border-primary-400/25 flex items-center justify-center">
               <Shield className="w-3 h-3 text-primary-400" />
             </div>
-            <span className="text-sm font-semibold text-white">Artifact<span className="text-primary-400">Scope</span></span>
+            <span className="text-sm font-semibold text-white">Log<span className="text-primary-400">Scan</span></span>
           </span>
         )}
         <button

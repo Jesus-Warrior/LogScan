@@ -111,7 +111,7 @@ export default function Dashboard(): React.JSX.Element {
             <div className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-primary-500/35 bg-primary-500/[0.08] px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-primary-300">
               <Shield className="h-3.5 w-3.5" /> Digital forensics · Local analysis
             </div>
-            <h1 className="text-4xl font-bold tracking-tight text-white sm:text-6xl">Artifact<span className="text-primary-400">Scope</span></h1>
+            <h1 className="text-4xl font-bold tracking-tight text-white sm:text-6xl">Log<span className="text-primary-400">Scan</span></h1>
             <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-muted sm:text-base">
               A focused workspace for digital investigations. Analyze files, recover artifacts and document your findings from one place.
             </p>
