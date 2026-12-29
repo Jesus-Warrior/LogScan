@@ -27,7 +27,7 @@ import { calculateHashes } from './forensics/hashCalculator'
 import path from 'path'
 import fs from 'fs'
 import { getIntegrityRuntimeStatus, setIntegrityRuntimeStatus } from './integrityStatus'
-import { disableIntegrityWrites, integrityWritesAvailable } from './db/integrity'
+import { disableIntegrityWrites, integrityWritesAvailable, isUnprotectedSecret } from './db/integrity'
 import { createIntegrityManifest, verifyIntegrityManifest } from './db/integrityManifest'
 
 const authorizedFiles = new Set<string>()
@@ -298,13 +298,16 @@ export function registerIPCHandlers(): void {
   ipcMain.handle('hashdb:delete',     (_, hash) => wrap(() => hashdb.deleteHash(hash)))
 
   // ── Settings ──────────────────────────────────────────────────────────────
-  ipcMain.handle('settings:get', () => wrap(() => {
+  ipcMain.handle('settings:get', () => wrap(async () => {
     const s = getSettings()
     let storedKey = s.virustotal_api_key ?? s.vt_api_key ?? ''
-    if (storedKey && !storedKey.startsWith('enc:v1:') && safeStorage.isEncryptionAvailable()) {
-      storedKey = `enc:v1:${safeStorage.encryptString(storedKey).toString('base64')}`
-      setSettings({ virustotal_api_key: storedKey })
-      activity.deleteSettings(['vt_api_key'])
+    if (storedKey && !storedKey.startsWith('enc:v1:') && await safeStorage.isAsyncEncryptionAvailable()) {
+      const sealed = await safeStorage.encryptStringAsync(storedKey)
+      if (!isUnprotectedSecret(sealed)) {
+        storedKey = `enc:v1:${sealed.toString('base64')}`
+        setSettings({ virustotal_api_key: storedKey })
+        activity.deleteSettings(['vt_api_key'])
+      }
     }
     const keyConfigured = Boolean(storedKey)
     delete s.virustotal_api_key
@@ -313,7 +316,7 @@ export function registerIPCHandlers(): void {
     // inject runtime info
     return { ...s, vt_api_key: '', vt_api_key_configured: String(keyConfigured), db_path: path.join(app.getPath('userData'), 'logscan.db'), app_version: app.getVersion() }
   }))
-  ipcMain.handle('settings:set', (_, data: Record<string, string>) => wrap(() => {
+  ipcMain.handle('settings:set', (_, data: Record<string, string>) => wrap(async () => {
     const { vt_api_key, clear_vt_api_key, ...regularSettings } = data
     const allowedSettings = new Set(['theme', 'default_investigator', 'default_agency', 'hash_algorithm', 'max_string_length', 'entropy_threshold', 'auto_hash_db_lookup', 'show_hex_ascii', 'timeline_max_depth'])
     const invalidKeys = Object.keys(regularSettings).filter(key => !allowedSettings.has(key))
@@ -322,9 +325,10 @@ export function registerIPCHandlers(): void {
     if (clear_vt_api_key === 'true') {
       activity.deleteSettings(['virustotal_api_key', 'vt_api_key'])
     } else if (vt_api_key) {
-      if (!safeStorage.isEncryptionAvailable()) throw new Error('Secure storage is unavailable; the VirusTotal key was not saved.')
-      const encrypted = safeStorage.encryptString(vt_api_key).toString('base64')
-      setSettings({ virustotal_api_key: `enc:v1:${encrypted}` })
+      if (!await safeStorage.isAsyncEncryptionAvailable()) throw new Error('Secure storage is unavailable; the VirusTotal key was not saved.')
+      const sealed = await safeStorage.encryptStringAsync(vt_api_key)
+      if (isUnprotectedSecret(sealed)) throw new Error('The keyring is unavailable; the VirusTotal key was not saved.')
+      setSettings({ virustotal_api_key: `enc:v1:${sealed.toString('base64')}` })
       activity.deleteSettings(['vt_api_key'])
     }
     logActivity('settings_update', 'Application settings updated', undefined, { keys: [...Object.keys(regularSettings), ...(vt_api_key || clear_vt_api_key === 'true' ? ['virus_total_key_configuration'] : [])] })
@@ -581,8 +585,9 @@ export function registerIPCHandlers(): void {
     if (!integrityWritesAvailable() && opts?.include_evidence !== false) {
       throw new Error('Report export with case evidence is blocked because the integrity audit is unavailable. Configure the system keyring and restore a verified database first.')
     }
+    const report = await generateReport(opts)
     logActivity('report_generate', `Report generated for case ${opts?.case_id}`)
-    return generateReport(opts)
+    return report
   }))
   ipcMain.handle('report:print-pdf', (_, htmlContent: string) => wrap(async () => {
     if (!integrityWritesAvailable()) throw new Error('PDF export is blocked because the integrity audit is unavailable. Configure the system keyring and restore a verified database first.')

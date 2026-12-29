@@ -1,7 +1,7 @@
 import { getDB } from './index'
 import { verifyActivityForBoundaryMigration } from './activity'
 import { verifyCustodyForBoundaryMigration } from './custody'
-import { canOfferBoundaryMigration, createBoundaryAfterVerifiedMigration, initializeIntegrityKey } from './integrity'
+import { canOfferBoundaryMigration, createBoundaryAfterVerifiedMigration } from './integrity'
 
 export interface MigrationAssessment {
   /** True when every chain verified and the authenticated boundary marker may be created. */
@@ -32,7 +32,6 @@ export function performBoundaryMigration(): MigrationAssessment {
     assessment = assessBoundaryMigration()
     if (!assessment.safe) throw new Error(`Las cadenas cambiaron o no verifican; no se creó el marcador. ${assessment.reasons.join(' ')}`)
     createBoundaryAfterVerifiedMigration()
-    initializeIntegrityKey()
   })()
   return assessment
 }

@@ -42,7 +42,11 @@ function readFiletime(buf: Buffer, off: number): string {
   try { return new Date(ms).toISOString() } catch { return '' }
 }
 
+// The whole hive is held in memory; real hives are far smaller than this.
+export const MAX_HIVE_BYTES = 1024 * 1024 * 1024
+
 export function parseRegistry(filePath: string): RegistryResult {
+  if (fs.statSync(filePath).size > MAX_HIVE_BYTES) throw new Error('This registry hive is larger than the 1 GB limit and was not analyzed.')
   const buf = fs.readFileSync(filePath)
   if (buf.length < 4096) throw new Error('File too small to be a registry hive.')
 

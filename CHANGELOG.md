@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- The integrity and VirusTotal keys use the asynchronous `safeStorage` API and are refused when Linux falls back to an unprotected key.
+- Only one instance of the app can run; a second launch focuses the first.
+- A report is recorded in the audit log only after it has been generated.
+- Registry hives over 1 GB are rejected instead of being loaded into memory.
+- Build and test tools: Vite 8, Vitest 5, electron-vite 6. Node 22.12 or later is required.
+
 ## Unreleased (mail parser hardening, December 25, 2026)
 
 ### Implemented

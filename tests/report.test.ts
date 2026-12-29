@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { dropTriggers, loadApp, newCase, tempFile } from './helpers'
 
 async function setup(contents = 'original') {
-  const app = await loadApp(); app.integrity.initializeIntegrityKey()
+  const app = await loadApp(); await app.integrity.initializeIntegrityKey()
   const { calculateEvidenceHashes } = await import('../src/main/forensics/hashCalculator')
   const { generateReport } = await import('../src/main/forensics/reportGenerator')
   const c = newCase(app); const file = tempFile(contents); const h = await calculateEvidenceHashes(file)

@@ -5,12 +5,26 @@ import { getDB } from './index'
 const KEY_NAME = 'integrity_hmac_key'
 const KEY_PREFIX = 'enc:v1:'
 let cachedKey: Buffer | null = null
-let allowKeyCreation = false
 let integrityWritesAllowed = false
 
-function getIntegrityKey(createIfMissing = false): Buffer {
+export function isUnprotectedSecret(data: Buffer): boolean {
+  return process.platform === 'linux' && data.subarray(0, 3).toString() === 'v10'
+}
+
+function assertProtected(data: Buffer): void {
+  if (isUnprotectedSecret(data)) {
+    throw new Error('The keyring is unavailable: the integrity key would not be protected.')
+  }
+}
+
+function getIntegrityKey(): Buffer {
+  if (!cachedKey) throw new Error('The integrity key has not been initialized.')
+  return cachedKey
+}
+
+async function loadIntegrityKey(createIfMissing: boolean): Promise<Buffer> {
   if (cachedKey) return cachedKey
-  if (!safeStorage.isEncryptionAvailable()) {
+  if (!await safeStorage.isAsyncEncryptionAvailable()) {
     throw new Error('Secure storage is unavailable; integrity protected records cannot be written.')
   }
   const storageWithBackend = safeStorage as typeof safeStorage & { getSelectedStorageBackend?: () => string }
@@ -23,43 +37,58 @@ function getIntegrityKey(createIfMissing = false): Buffer {
   if (row) {
     if (!row.value.startsWith(KEY_PREFIX)) throw new Error('The stored integrity key is invalid or unsupported.')
     const encrypted = Buffer.from(row.value.slice(KEY_PREFIX.length), 'base64')
-    const key = Buffer.from(safeStorage.decryptString(encrypted), 'hex')
+    assertProtected(encrypted)
+    const decrypted = await safeStorage.decryptStringAsync(encrypted)
+    const key = Buffer.from(decrypted.result, 'hex')
     if (key.length !== 32) throw new Error('The stored integrity key is damaged.')
+    if (decrypted.shouldReEncrypt) {
+      try {
+        const refreshed = await safeStorage.encryptStringAsync(decrypted.result)
+        assertProtected(refreshed)
+        db.prepare('UPDATE settings SET value = ? WHERE key = ?').run(`${KEY_PREFIX}${refreshed.toString('base64')}`, KEY_NAME)
+      } catch (error) {
+        console.warn('Integrity key re-encryption postponed', error)
+      }
+    }
     cachedKey = key
     return key
   }
-  if (!createIfMissing || !allowKeyCreation) throw new Error('The integrity key is missing; it cannot be recreated during normal operation.')
+  if (!createIfMissing) throw new Error('The integrity key is missing; it cannot be recreated during normal operation.')
   const key = randomBytes(32)
-  const encrypted = safeStorage.encryptString(key.toString('hex')).toString('base64')
-  db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run(KEY_NAME, `${KEY_PREFIX}${encrypted}`)
+  const sealed = await safeStorage.encryptStringAsync(key.toString('hex'))
+  assertProtected(sealed)
+  db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run(KEY_NAME, `${KEY_PREFIX}${sealed.toString('base64')}`)
   cachedKey = key
   return key
 }
 
-export function initializeIntegrityKey(): void {
+export async function initializeIntegrityKey(): Promise<void> {
   integrityWritesAllowed = false
+  cachedKey = null
   const db = getDB()
   const existingKey = db.prepare('SELECT 1 AS present FROM settings WHERE key = ?').get(KEY_NAME)
   const existingBoundary = db.prepare('SELECT 1 AS present FROM settings WHERE key = ?').get(BOUNDARY_KEY)
   const hmacRows = db.prepare('SELECT EXISTS(SELECT 1 FROM activity WHERE hash_version >= 2) OR EXISTS(SELECT 1 FROM custody WHERE hash_version >= 2) AS present').get() as { present: number }
   const keyExists = Boolean(existingKey)
   const boundaryExists = Boolean(existingBoundary)
+  const allowKeyCreation = !keyExists && !boundaryExists && !hmacRows.present
+  // A verified old database without the boundary is eligible for explicit migration.
+  // Load its existing key first so the migration verifier can authenticate its chains.
+  if (keyExists) await loadIntegrityKey(false)
   if (keyExists !== boundaryExists || (hmacRows.present && (!keyExists || !boundaryExists))) {
     throw new Error('The integrity key or authenticated chain boundary is missing; protected integrity state will not be regenerated.')
   }
-  allowKeyCreation = !keyExists && !boundaryExists && !hmacRows.present
-  getIntegrityKey(allowKeyCreation)
+  if (!keyExists) await loadIntegrityKey(allowKeyCreation)
   if (!existingBoundary) initializeChainBoundaries()
   else {
     getChainBoundary('activity')
     getChainBoundary('custody')
   }
-  allowKeyCreation = false
   integrityWritesAllowed = true
 }
 
-export function disableIntegrityWrites(): void { integrityWritesAllowed = false; allowKeyCreation = false }
-export function enableIntegrityWrites(): void { integrityWritesAllowed = true; allowKeyCreation = false }
+export function disableIntegrityWrites(): void { integrityWritesAllowed = false }
+export function enableIntegrityWrites(): void { integrityWritesAllowed = true }
 export function assertIntegrityWritable(): void {
   if (!integrityWritesAllowed) throw new Error('Integrity protection is unavailable or failed verification. Protected records are read-only until the integrity state is repaired.')
 }

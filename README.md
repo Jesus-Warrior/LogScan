@@ -162,7 +162,7 @@ Press <kbd>?</kbd> anytime for the full cheat-sheet. Highlights:
 
 ### Prerequisites
 
-- **Node.js** ≥ 20
+- **Node.js** ≥ 22.12
 - **npm** ≥ 9
 - Native build toolchain for `better-sqlite3`:
   - **macOS** — Xcode Command Line Tools (`xcode-select --install`)

@@ -46,3 +46,10 @@ Linux x64, Electron 45.8.2, synthetic sparse PCAP files (not representative of p
 | 1 GiB | 329 ms | 1,164.5 MiB | Did not run |
 
 PCAP parsing now runs in a utility process with progress and a cancel action. Repeat the measurements with structurally representative captures and verify the UI manually before accepting this change.
+
+## Automated checks beyond `npm test`
+
+- `npm run test:keyring` (Linux): real Secret Service in a private session. Restart, keys sealed by the old synchronous API, migration from ArtifactScope and an unreachable keyring.
+- `npm run test:packaged`: packages the app and runs the smoke test on the contents of `app.asar`.
+- `LOGSCAN_SAMPLES=/path/to/copies npm test`: runs real `.msg`, `.eml`, capture and hive samples. Never commit them.
+- Still manual: Windows and macOS keyrings, installers on a clean machine, and comparing results with a reference tool.

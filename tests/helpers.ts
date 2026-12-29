@@ -17,6 +17,10 @@ export async function loadApp(options: AppOptions = {}) {
   mock.state.userData = userData
   mock.state.keyring = options.keyring ?? true
   mock.state.backend = options.backend ?? 'gnome_libsecret'
+  mock.state.shouldReEncrypt = false
+  mock.state.failAsyncEncryption = false
+  mock.state.weakKeyring = false
+  mock.state.sealVersion = 1
   mock.state.handlers.clear()
   mock.state.listeners.clear()
   mock.state.windows = []

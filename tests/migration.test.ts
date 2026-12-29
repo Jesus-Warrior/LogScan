@@ -6,18 +6,22 @@ const hmacCustody = (app: App, caseId: string, action = 'a') => app.custody.addC
 
 /** A database as written by builds that had keys and HMAC rows but no boundary marker. */
 async function v2EraDatabase() {
-  const app = await loadApp(); app.integrity.initializeIntegrityKey()
+  const app = await loadApp(); await app.integrity.initializeIntegrityKey()
   app.activity.addActivity('x', '1'); app.activity.addActivity('y', '2')
   const c = newCase(app); hmacCustody(app, c.id, 'a'); hmacCustody(app, c.id, 'b')
   removeBoundaryMarker(app)
   return { app, caseId: c.id }
 }
-const reopen = (app: App) => loadApp({ userData: app.userData })
+const reopen = async (app: App) => {
+  const next = await loadApp({ userData: app.userData })
+  try { await next.integrity.initializeIntegrityKey() } catch { /* Missing boundary is checked by the migration flow. */ }
+  return next
+}
 
 describe('boundary migration', () => {
   it('is blocked at startup until the user confirms (fail closed)', async () => {
     const { app } = await v2EraDatabase(); const next = await reopen(app)
-    expect(() => next.integrity.initializeIntegrityKey()).toThrow(/will not be regenerated/)
+    await expect(next.integrity.initializeIntegrityKey()).rejects.toThrow(/will not be regenerated/)
     expect(next.integrity.canOfferBoundaryMigration()).toBe(true)
   })
 
@@ -27,12 +31,12 @@ describe('boundary migration', () => {
     next.migration.performBoundaryMigration()
     expect(next.activity.checkActivityIntegrity().valid).toBe(true)
     expect(next.custody.checkCustodyIntegrity(caseId).valid).toBe(true)
-    const again = await reopen(app); expect(() => again.integrity.initializeIntegrityKey()).not.toThrow()
+    const again = await reopen(app); await expect(again.integrity.initializeIntegrityKey()).resolves.toBeUndefined()
     expect(() => next.migration.performBoundaryMigration()).toThrow()
   })
 
   it('accepts a legacy SHA-256 case that predates HMAC protection and reports it as unauthenticated', async () => {
-    const app = await loadApp(); app.integrity.initializeIntegrityKey()
+    const app = await loadApp(); await app.integrity.initializeIntegrityKey()
     const old = newCase(app, 'C-OLD', 'Old case'); insertLegacyCustodyChain(app, old.id)   // lower ids than any HMAC row
     app.activity.addActivity('x', '1'); const fresh = newCase(app, 'C-NEW'); hmacCustody(app, fresh.id)
     removeBoundaryMarker(app)
@@ -44,7 +48,7 @@ describe('boundary migration', () => {
   })
 
   it('rejects a SHA-256-only case written after HMAC protection started', async () => {
-    const app = await loadApp(); app.integrity.initializeIntegrityKey()
+    const app = await loadApp(); await app.integrity.initializeIntegrityKey()
     app.activity.addActivity('x', '1'); const fresh = newCase(app, 'C-NEW'); hmacCustody(app, fresh.id)
     const late = newCase(app, 'C-LATE'); insertLegacyCustodyChain(app, late.id, '2026-12-0')   // ids above an HMAC row
     removeBoundaryMarker(app)
@@ -55,7 +59,7 @@ describe('boundary migration', () => {
   })
 
   it('rejects legacy-looking custody rows reinserted after the first HMAC custody id', async () => {
-    const app = await loadApp(); app.integrity.initializeIntegrityKey()
+    const app = await loadApp(); await app.integrity.initializeIntegrityKey()
     const old = newCase(app, 'C-OLD', 'Old case'); insertLegacyCustodyChain(app, old.id)
     const fresh = newCase(app, 'C-NEW', 'New case'); hmacCustody(app, fresh.id)
     dropTriggers(app)

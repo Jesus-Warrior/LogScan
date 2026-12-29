@@ -15,7 +15,7 @@ async function authorize(file: string) {
 }
 
 beforeEach(async () => {
-  app = await loadApp(); app.integrity.initializeIntegrityKey()
+  app = await loadApp(); await app.integrity.initializeIntegrityKey()
   app.mock.state.windows = [{ webContents: sender }]
   ;(await import('../src/main/ipc')).registerIPCHandlers()
 })
@@ -78,6 +78,27 @@ describe('settings and custody guards', () => {
     expect(JSON.stringify(settings)).not.toMatch(/SECRET-VT-KEY|integrity_hmac_key/); expect(settings.vt_api_key_configured).toBe('true')
     const stored = app.getDB().prepare("SELECT value FROM settings WHERE key = 'virustotal_api_key'").get() as { value: string }
     expect(stored.value).toMatch(/^enc:v1:/); expect(Buffer.from(stored.value.slice(7), 'base64').toString()).not.toBe('SECRET-VT-KEY')
+  })
+
+  it.runIf(process.platform === 'linux')('refuses to save a VirusTotal key with the public fallback', async () => {
+    app.mock.state.weakKeyring = true
+    const result = await call('settings:set', { vt_api_key: 'SECRET-VT-KEY' })
+    expect(result.error).toMatch(/keyring is unavailable/)
+    expect((app.getDB().prepare("SELECT value FROM settings WHERE key = 'virustotal_api_key'").get() as { value: string } | undefined)?.value ?? '').toBe('')
+  })
+
+  it.runIf(process.platform === 'linux')('keeps a legacy VirusTotal key unmigrated with the public fallback', async () => {
+    app.getDB().prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('vt_api_key', 'LEGACY')").run()
+    app.mock.state.weakKeyring = true
+    await call('settings:get')
+    expect(app.getDB().prepare("SELECT value FROM settings WHERE key = 'vt_api_key'").get()).toEqual({ value: 'LEGACY' })
+  })
+
+  it('does not record a report that could not be generated', async () => {
+    app.getDB().exec('DROP TABLE evidence') // makes the generation itself fail
+    const result = await call('report:generate', { case_id: 'any-case' })
+    expect(result.error).toBeTruthy()
+    expect(app.getDB().prepare("SELECT COUNT(*) AS n FROM activity WHERE event_type = 'report_generate'").get()).toEqual({ n: 0 })
   })
 
   it('reserves internal custody actions', async () => {

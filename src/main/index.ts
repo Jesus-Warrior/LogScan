@@ -9,6 +9,7 @@ import { assessBoundaryMigration, performBoundaryMigration } from './db/migratio
 import { registerIPCHandlers } from './ipc'
 import { setIntegrityRuntimeStatus } from './integrityStatus'
 import { migrateLegacyUserData } from './userDataMigration'
+import { claimSingleInstance } from './singleInstance'
 
 let mainWindow: BrowserWindow | null = null
 
@@ -19,11 +20,16 @@ const userDataPath = app.getPath('userData')
 const keyringName = app.getName() === 'LogScan' ? 'ArtifactScope' : 'artifactscope'
 app.setName(keyringName)
 app.setPath('userData', userDataPath)
+// The lock is taken before the migration so that only one process ever copies or writes the profile.
+const isPrimaryInstance = claimSingleInstance(app, () => mainWindow)
 let profileMigrationError: unknown = null
-try {
-  migrateLegacyUserData(userDataPath, app.getPath('appData'))
-} catch (error) {
-  profileMigrationError = error
+if (!isPrimaryInstance) app.exit(0)
+else {
+  try {
+    migrateLegacyUserData(userDataPath, app.getPath('appData'))
+  } catch (error) {
+    profileMigrationError = error
+  }
 }
 
 function createWindow(): BrowserWindow {
@@ -72,6 +78,7 @@ function createWindow(): BrowserWindow {
 }
 
 app.whenReady().then(async () => {
+  if (!isPrimaryInstance) return
   if (profileMigrationError) throw profileMigrationError
   electronApp.setAppUserModelId('io.logscan.app')
 
@@ -91,7 +98,7 @@ app.whenReady().then(async () => {
   setIntegrityRuntimeStatus({ mode: 'protected', reason: null, caseId: null, databasePath })
   let invalidCustodyCase: string | null = null
   try {
-    initializeIntegrityKey()
+    await initializeIntegrityKey()
     const activityIntegrity = checkActivityIntegrity()
     const custodyCaseIds = getDB().prepare(`
       SELECT id FROM cases

@@ -4,6 +4,10 @@ export const state = {
   userData: '',
   keyring: true,
   backend: 'gnome_libsecret' as string,
+  shouldReEncrypt: false,
+  failAsyncEncryption: false,
+  weakKeyring: false,
+  sealVersion: 1,
   version: '1.0.0',
   handlers: new Map<string, (event: unknown, ...args: unknown[]) => unknown>(),
   listeners: new Map<string, (event: unknown, ...args: unknown[]) => unknown>(),
@@ -27,10 +31,13 @@ export const app = {
 }
 
 export const safeStorage = {
-  isEncryptionAvailable: () => state.keyring,
+  isAsyncEncryptionAvailable: async () => state.keyring,
   getSelectedStorageBackend: () => state.backend,
-  encryptString: (value: string) => Buffer.from(`ENC:${value}`),
-  decryptString: (buffer: Buffer) => buffer.toString().replace(/^ENC:/, ''),
+  encryptStringAsync: async (value: string) => {
+    if (state.failAsyncEncryption) throw new Error('simulated async encryption failure')
+    return Buffer.from(state.weakKeyring ? `v10${value}` : `ENC${state.sealVersion}:${value}`)
+  },
+  decryptStringAsync: async (buffer: Buffer) => ({ result: buffer.toString().replace(/^ENC\d+:/, ''), shouldReEncrypt: state.shouldReEncrypt }),
 }
 
 export const ipcMain = {

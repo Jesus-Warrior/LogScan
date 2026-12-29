@@ -1,5 +1,5 @@
 import { resolve } from 'path'
-import { defineConfig, externalizeDepsPlugin } from 'electron-vite'
+import { defineConfig } from 'electron-vite'
 import react from '@vitejs/plugin-react'
 
 export default defineConfig({
@@ -13,7 +13,6 @@ export default defineConfig({
         output: { entryFileNames: '[name].js' },
       },
     },
-    plugins: [externalizeDepsPlugin()],
     resolve: {
       alias: {
         '@main': resolve('src/main')
@@ -24,6 +23,7 @@ export default defineConfig({
     // Keep preload dependencies bundled. Sandboxed Electron preloads can only
     // require Electron and Node built-ins, so external package requires fail
     // before contextBridge exposes window.bridge.
+    build: { externalizeDeps: false }
   },
   renderer: {
     resolve: {
