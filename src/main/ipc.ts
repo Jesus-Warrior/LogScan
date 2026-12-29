@@ -9,15 +9,13 @@ import { analyzeFile } from './forensics/fileAnalyzer'
 import { getSystemInfo } from './forensics/systemInfo'
 import { getBrowserArtifacts, listBrowserProfiles } from './forensics/browserArtifacts'
 import { analyzeLog } from './forensics/logAnalyzer'
-import { buildTimeline, timelineToCSV } from './forensics/timeline'
+import { timelineToCSV } from './forensics/timeline'
+import { runAnalysis } from './analysisRunner'
 import { analyzeImage } from './forensics/imageForensics'
 import { huntIOCs } from './forensics/iocHunter'
-import { browseDB, queryDB } from './forensics/sqliteBrowser'
 import { parseEmail } from './forensics/emailParser'
 import { analyzeArchive } from './forensics/archiveAnalyzer'
 import type { PCAPResult } from './forensics/pcapParser'
-import { parseRegistry } from './forensics/registryParser'
-import { analyzeDiskImage } from './forensics/diskImage'
 import { generateReport } from './forensics/reportGenerator'
 import { getSettings, setSettings } from './db/activity'
 import { logActivity } from './util/activityLogger'
@@ -491,13 +489,13 @@ export function registerIPCHandlers(): void {
   // ── Filesystem Timeline ───────────────────────────────────────────────────
   ipcMain.handle('timeline:build', (_, dirPath: string) => wrap(async () => {
     dirPath = assertAuthorizedPath(dirPath)
-    const result = await buildTimeline(dirPath)
+    const result = await runAnalysis('timeline', dirPath)
     logActivity('timeline_build', `Timeline built for: ${dirPath}`)
     return result
   }))
-  ipcMain.handle('timeline:export-csv', (_, dirPath: string) => wrap(() => {
+  ipcMain.handle('timeline:export-csv', (_, dirPath: string) => wrap(async () => {
     dirPath = assertAuthorizedPath(dirPath)
-    const result = buildTimeline(dirPath)
+    const result = await runAnalysis('timeline', dirPath)
     const csv = timelineToCSV(result)
     logActivity('timeline_export_csv', `Timeline exported: ${dirPath}`, undefined, { path: dirPath, event_count: result.total })
     return csv
@@ -520,15 +518,15 @@ export function registerIPCHandlers(): void {
   }))
 
   // ── SQLite Browser ────────────────────────────────────────────────────────
-  ipcMain.handle('sqlite:browse', (_, filePath: string) => wrap(() => {
+  ipcMain.handle('sqlite:browse', (_, filePath: string) => wrap(async () => {
     filePath = assertAuthorizedPath(filePath)
-    const result = browseDB(filePath)
+    const result = await runAnalysis('sqliteBrowse', filePath)
     logActivity('sqlite_browse', `SQLite database browsed: ${path.basename(filePath)}`, undefined, { path: filePath, table_count: result.tables.length })
     return result
   }))
-  ipcMain.handle('sqlite:query',  (_, filePath: string, sql: string) => wrap(() => {
+  ipcMain.handle('sqlite:query',  (_, filePath: string, sql: string) => wrap(async () => {
     filePath = assertAuthorizedPath(filePath)
-    const result = queryDB(filePath, sql)
+    const result = await runAnalysis('sqliteQuery', filePath, sql)
     logActivity('sqlite_query', `SQLite query executed: ${path.basename(filePath)}`, undefined, { path: filePath, sql, row_count: result.row_count, truncated: result.truncated })
     return result
   }))
@@ -567,7 +565,7 @@ export function registerIPCHandlers(): void {
   // ── Registry Analyzer ─────────────────────────────────────────────────────
   ipcMain.handle('registry:parse', (_, filePath: string) => wrap(async () => {
     filePath = assertAuthorizedPath(filePath)
-    const result = parseRegistry(filePath)
+    const result = await runAnalysis('registry', filePath)
     logActivity('registry_parse', `Registry hive parsed: ${path.basename(filePath)}`)
     return result
   }))
@@ -575,7 +573,7 @@ export function registerIPCHandlers(): void {
   // ── Disk Image ────────────────────────────────────────────────────────────
   ipcMain.handle('disk:analyze', (_, filePath: string) => wrap(async () => {
     filePath = assertAuthorizedPath(filePath)
-    const result = analyzeDiskImage(filePath)
+    const result = await runAnalysis('disk', filePath)
     logActivity('disk_analyze', `Disk image analyzed: ${path.basename(filePath)}`)
     return result
   }))

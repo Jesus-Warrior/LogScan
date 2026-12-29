@@ -9,6 +9,7 @@ export default defineConfig({
         input: {
           index: resolve('src/main/index.ts'),
           pcapWorker: resolve('src/main/forensics/pcapWorker.ts'),
+          analysisWorker: resolve('src/main/forensics/analysisWorker.ts'),
         },
         output: { entryFileNames: '[name].js' },
       },

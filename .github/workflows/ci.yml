@@ -33,3 +33,13 @@ jobs:
         run: npm run build
       - name: Interface smoke test
         run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}npm run test:smoke
+
+      - name: Real keyring test
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gnome-keyring dbus-x11
+          xvfb-run -a npm run test:keyring
+      - name: Packaged app smoke test
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:packaged

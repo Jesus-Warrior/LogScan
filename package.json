@@ -68,5 +68,13 @@
   "allowScripts": {
     "electron@45.8.2": true,
     "better-sqlite3@13.2.0": true
+  },
+  "overrides": {
+    "minimatch@10.2.6": "^11.0.30",
+    "minimatch@9.0.9": "^11.0.30",
+    "tar@7.5.24": "^8.2.3",
+    "app-builder-lib": {
+      "semver": "7.8.6"
+    }
   }
 }

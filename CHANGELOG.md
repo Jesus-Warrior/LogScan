@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Registry, disk image, timeline and SQLite analysis run in a separate process, so large files no longer freeze the window.
+- Patched versions of `tar`, `minimatch` and `semver` are forced under the packaging tools (`overrides` in package.json); remove them once electron-builder ships fixed versions.
 - The integrity and VirusTotal keys use the asynchronous `safeStorage` API and are refused when Linux falls back to an unprotected key.
 - Only one instance of the app can run; a second launch focuses the first.
 - A report is recorded in the audit log only after it has been generated.

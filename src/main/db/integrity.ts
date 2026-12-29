@@ -7,6 +7,8 @@ const KEY_PREFIX = 'enc:v1:'
 let cachedKey: Buffer | null = null
 let integrityWritesAllowed = false
 
+// "v10" is Chromium's internal tag for its public fallback key, not an Electron contract:
+// `npm run test:keyring` (run by CI) fails if an Electron upgrade changes it.
 export function isUnprotectedSecret(data: Buffer): boolean {
   return process.platform === 'linux' && data.subarray(0, 3).toString() === 'v10'
 }
