@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Hash, Plus, Upload, Download, Search, Trash2, CheckCircle, AlertTriangle, HelpCircle } from 'lucide-react'
+import { Hash, Search, CheckCircle, AlertTriangle, HelpCircle, Trash, ScanSearch, FileOutput, FileInput, CirclePlus } from 'lucide-react'
 import { Card } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Badge } from '../components/ui/Badge'
@@ -126,7 +126,7 @@ export default function HashDB(): React.JSX.Element {
     { key: 'added_at', header: 'Added', width: '130px', sortable: true, render: r => <span className="text-xs">{formatDate(r.added_at)}</span> },
     { key: 'hash', header: '', width: '40px', render: r => (
       <button onClick={() => handleDelete(r.hash as string)} className="p-1 rounded text-muted hover:text-danger hover:bg-danger/10 transition-colors">
-        <Trash2 className="w-3.5 h-3.5" />
+        <Trash className="w-3.5 h-3.5" />
       </button>
     )},
   ]
@@ -139,19 +139,19 @@ export default function HashDB(): React.JSX.Element {
           <h1 className="text-lg font-bold text-white">Hash Database</h1>
         </div>
         <div className="flex gap-2">
-          <Button size="sm" variant="ghost" icon={<Search className="w-3.5 h-3.5" />} onClick={() => setShowLookup(true)}>Lookup</Button>
+          <Button size="sm" variant="ghost" icon={<ScanSearch className="w-3.5 h-3.5" />} onClick={() => setShowLookup(true)}>Lookup</Button>
           <Button
             size="sm"
             variant="ghost"
-            icon={<Download className="w-3.5 h-3.5" />}
+            icon={<FileOutput className="w-3.5 h-3.5" />}
             onClick={() => exportCSV(filtered as unknown as Record<string, unknown>[], 'hash-database',
               ['hash', 'algorithm', 'classification', 'filename', 'notes', 'added_at'])}
             disabled={filtered.length === 0}
           >
             Export
           </Button>
-          <Button size="sm" variant="outline" icon={<Upload className="w-3.5 h-3.5" />} onClick={() => setShowImport(true)}>Import CSV</Button>
-          <Button size="sm" variant="primary" icon={<Plus className="w-3.5 h-3.5" />} onClick={() => setShowAdd(true)}>Add Hash</Button>
+          <Button size="sm" variant="outline" icon={<FileInput className="w-3.5 h-3.5" />} onClick={() => setShowImport(true)}>Import CSV</Button>
+          <Button size="sm" variant="primary" icon={<CirclePlus className="w-3.5 h-3.5" />} onClick={() => setShowAdd(true)}>Add Hash</Button>
         </div>
       </div>
 
@@ -201,8 +201,8 @@ export default function HashDB(): React.JSX.Element {
           description="Add hashes manually or import a CSV file (NSRL format or hash,classification,filename)."
           action={
             <div className="flex gap-2">
-              <Button variant="outline" icon={<Upload className="w-4 h-4" />} onClick={() => setShowImport(true)}>Import CSV</Button>
-              <Button variant="primary" icon={<Plus className="w-4 h-4" />} onClick={() => setShowAdd(true)}>Add Hash</Button>
+              <Button variant="outline" icon={<FileInput className="w-4 h-4" />} onClick={() => setShowImport(true)}>Import CSV</Button>
+              <Button variant="primary" icon={<CirclePlus className="w-4 h-4" />} onClick={() => setShowAdd(true)}>Add Hash</Button>
             </div>
           }
         />

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Eye, Plus, Trash2, AlertTriangle, Hash, Globe, Network, Link as LinkIcon, Regex, Type } from 'lucide-react'
+import { Eye, AlertTriangle, Hash, Globe, Network, Link as LinkIcon, Regex, Type, Trash, CirclePlus } from 'lucide-react'
 import { Card, CardHeader, CardTitle } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Badge } from '../components/ui/Badge'
@@ -118,7 +118,7 @@ export default function Watchlist(): React.JSX.Element {
     )},
     { key: 'id', header: '', width: '40px', render: r => (
       <button onClick={() => handleDelete(r)} className="p-1 rounded text-muted hover:text-danger hover:bg-danger/10 transition-colors">
-        <Trash2 className="w-3.5 h-3.5" />
+        <Trash className="w-3.5 h-3.5" />
       </button>
     )},
   ]
@@ -139,7 +139,7 @@ export default function Watchlist(): React.JSX.Element {
               <Button size="sm" variant="ghost" onClick={() => exportJSON(items, 'watchlist')}>Export JSON</Button>
             </>
           )}
-          <Button size="sm" variant="primary" icon={<Plus className="w-3.5 h-3.5" />} onClick={() => setShowAdd(true)}>
+          <Button size="sm" variant="primary" icon={<CirclePlus className="w-3.5 h-3.5" />} onClick={() => setShowAdd(true)}>
             Add Indicator
           </Button>
         </div>
@@ -179,7 +179,7 @@ export default function Watchlist(): React.JSX.Element {
           icon={<Eye className="w-7 h-7" />}
           title="Watchlist is empty"
           description="Add hashes, IPs, domains, URLs, or regex patterns. They'll trigger alerts whenever they appear in your analysis."
-          action={<Button variant="primary" icon={<Plus className="w-4 h-4" />} onClick={() => setShowAdd(true)}>Add your first indicator</Button>}
+          action={<Button variant="primary" icon={<CirclePlus className="w-4 h-4" />} onClick={() => setShowAdd(true)}>Add your first indicator</Button>}
         />
       ) : (
         <Table

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { FolderKanban, Plus, FileText, Shield, ArrowLeft, StickyNote, Check } from 'lucide-react'
+import { FolderKanban, FileText, Shield, StickyNote, Check, CirclePlus, CircleArrowLeft } from 'lucide-react'
 import { Card, CardHeader, CardTitle } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Badge, statusBadge } from '../components/ui/Badge'
@@ -86,7 +86,7 @@ export default function CaseDetail(): React.JSX.Element {
     <div className="p-6 space-y-4">
       <div className="flex items-center gap-3">
         <button onClick={() => navigate('/cases')} className="p-1.5 rounded text-muted hover:text-white hover:bg-surface-3 transition-colors">
-          <ArrowLeft className="w-4 h-4" />
+          <CircleArrowLeft className="w-4 h-4" />
         </button>
         <div className="flex items-center gap-2 flex-1">
           <FolderKanban className="w-5 h-5 text-primary-400" />
@@ -98,7 +98,7 @@ export default function CaseDetail(): React.JSX.Element {
           <Button size="sm" variant="ghost" icon={<Shield className="w-3.5 h-3.5" />} onClick={() => setShowCustody(true)}>
             Custody Log
           </Button>
-          <Button size="sm" variant="outline" icon={<Plus className="w-3.5 h-3.5" />} onClick={() => setShowAddEvidence(true)}>
+          <Button size="sm" variant="outline" icon={<CirclePlus className="w-3.5 h-3.5" />} onClick={() => setShowAddEvidence(true)}>
             Add Evidence
           </Button>
           <Button size="sm" variant="primary" icon={<FileText className="w-3.5 h-3.5" />} onClick={() => navigate('/reports')}>
@@ -128,7 +128,7 @@ export default function CaseDetail(): React.JSX.Element {
         <Card className="col-span-2">
           <CardHeader>
             <CardTitle>Evidence ({evidence.length})</CardTitle>
-            <Button size="xs" variant="outline" icon={<Plus className="w-3 h-3" />} onClick={() => setShowAddEvidence(true)}>Add</Button>
+            <Button size="xs" variant="outline" icon={<CirclePlus className="w-3 h-3" />} onClick={() => setShowAddEvidence(true)}>Add</Button>
           </CardHeader>
           <Table columns={evCols} data={evidence as unknown as Record<string, unknown>[]} rowKey="id" emptyMessage="No evidence added yet" />
         </Card>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { FolderKanban, Plus, Search, Trash2, Sparkles, Fish, Bug, Lock, ShieldAlert, Banknote } from 'lucide-react'
+import { FolderKanban, Search, Sparkles, Fish, Bug, Lock, ShieldAlert, Banknote, CirclePlus, Trash } from 'lucide-react'
 import { Card } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Badge, statusBadge } from '../components/ui/Badge'
@@ -181,7 +181,7 @@ export default function Cases(): React.JSX.Element {
           <h1 className="text-lg font-bold text-white">Cases</h1>
           <p className="text-xs text-muted">{cases.length} total · {cases.filter(c => c.status === 'open').length} open</p>
         </div>
-        <Button variant="primary" icon={<Plus className="w-4 h-4" />} onClick={openCreate}>
+        <Button variant="primary" icon={<CirclePlus className="w-4 h-4" />} onClick={openCreate}>
           New Case
         </Button>
       </div>
@@ -202,7 +202,7 @@ export default function Cases(): React.JSX.Element {
           icon={<FolderKanban className="w-7 h-7" />}
           title={search ? 'No matching cases' : 'No cases yet'}
           description={search ? 'Try a different search.' : 'Create your first investigation case to get started.'}
-          action={!search && <Button variant="primary" icon={<Plus className="w-4 h-4" />} onClick={openCreate}>New Case</Button>}
+          action={!search && <Button variant="primary" icon={<CirclePlus className="w-4 h-4" />} onClick={openCreate}>New Case</Button>}
         />
       ) : (
         <div className="grid grid-cols-1 gap-3">
@@ -240,7 +240,7 @@ export default function Cases(): React.JSX.Element {
                     onClick={(e) => handleDelete(c.id, c.name, e)}
                     className="p-1.5 rounded text-muted hover:text-danger hover:bg-danger/10 transition-colors opacity-0 group-hover:opacity-100"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
@@ -315,7 +315,7 @@ export default function Cases(): React.JSX.Element {
           </p>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setDeleteTarget(null)}>Cancel</Button>
-            <Button variant="danger" icon={<Trash2 className="w-4 h-4" />} onClick={confirmDelete}>Delete Case</Button>
+            <Button variant="danger" icon={<Trash className="w-4 h-4" />} onClick={confirmDelete}>Delete Case</Button>
           </div>
         </div>
       </Dialog>

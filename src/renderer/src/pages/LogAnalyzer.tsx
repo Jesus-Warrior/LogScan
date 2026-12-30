@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { ScrollText, FolderOpen, Search, Download, RotateCcw } from 'lucide-react'
+import { ScrollText, Search, FileOutput, FilePlus2, FolderSearch } from 'lucide-react'
 import { Card, CardHeader, CardTitle } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Badge } from '../components/ui/Badge'
@@ -127,14 +127,14 @@ export default function LogAnalyzer(): React.JSX.Element {
         </div>
         {result && (
           <div className="flex gap-2">
-            <Button size="sm" variant="ghost" icon={<Download className="w-3.5 h-3.5" />}
+            <Button size="sm" variant="ghost" icon={<FileOutput className="w-3.5 h-3.5" />}
               onClick={() => exportCSV(
                 filtered.slice(0, 10000).map(l => ({ line: l.line_num, timestamp: l.timestamp ?? '', level: l.level ?? '', message: l.message })) as unknown as Record<string, unknown>[],
                 'log-analysis', ['line', 'timestamp', 'level', 'message']
               )}>Export CSV</Button>
-            <Button size="sm" variant="ghost" icon={<Download className="w-3.5 h-3.5" />}
+            <Button size="sm" variant="ghost" icon={<FileOutput className="w-3.5 h-3.5" />}
               onClick={() => exportJSON({ stats: result.stats, lines: filtered.slice(0, 10000) }, `log-analysis`)}>Export JSON</Button>
-            <Button size="sm" variant="outline" icon={<RotateCcw className="w-3.5 h-3.5" />} onClick={reset}>New File</Button>
+            <Button size="sm" variant="outline" icon={<FilePlus2 className="w-3.5 h-3.5" />} onClick={reset}>New File</Button>
           </div>
         )}
       </div>
@@ -150,7 +150,7 @@ export default function LogAnalyzer(): React.JSX.Element {
               placeholder="/path/to/file.log"
               className="flex-1"
             />
-            <Button variant="outline" icon={<FolderOpen className="w-4 h-4" />} onClick={browse}>Browse</Button>
+            <Button variant="outline" icon={<FolderSearch className="w-4 h-4" />} onClick={browse}>Browse</Button>
             <Button variant="primary" onClick={() => analyze()} loading={loading} disabled={!filePath}>Analyze</Button>
           </div>
         </Card>

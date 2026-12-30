@@ -2,11 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import {
-  Search, ArrowRight, LayoutDashboard, FolderKanban, FileSearch, Image, AlignLeft, Archive,
-  Globe, Monitor, BookKey, Mail, FileText, Network, Clock3, HardDrive, Hash, FileOutput,
-  Activity, Settings, Database, HelpCircle, Eye, GitCompare, Zap, FolderOpen,
-} from 'lucide-react'
+import { Search, ArrowRight, LayoutDashboard, FolderKanban, FileSearch, Image, AlignLeft, Archive, Globe, Monitor, BookKey, Mail, FileText, Network, Clock3, HardDrive, Hash, FileOutput, Activity, Settings, Database, HelpCircle, Eye, GitCompare, Zap, FolderSearch } from 'lucide-react'
 import { useUIStore } from '../stores/uiStore'
 import { Kbd } from './ui/Kbd'
 import { cn } from '../lib/cn'
@@ -90,7 +86,7 @@ export function CommandPalette(): React.ReactPortal | null {
       run: () => setHelpOpen(true),
     })
     base.push({
-      id: 'open-file', label: 'Open File for Analysis', group: 'Quick Action', icon: FolderOpen,
+      id: 'open-file', label: 'Open File for Analysis', group: 'Quick Action', icon: FolderSearch,
       keywords: 'browse pick select file',
       run: async () => {
         const r = await window.bridge.util.openFile(['*'])

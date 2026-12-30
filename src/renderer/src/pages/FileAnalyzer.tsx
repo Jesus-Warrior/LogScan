@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { FileSearch, Copy, CheckCircle, AlertTriangle, Download } from 'lucide-react'
+import { FileSearch, CheckCircle, AlertTriangle, ClipboardCopy, FileOutput } from 'lucide-react'
 import { Card } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Badge } from '../components/ui/Badge'
@@ -42,7 +42,7 @@ function CopyBtn({ value }: { value: string }): React.JSX.Element {
       className="p-1 rounded text-muted hover:text-white transition-colors"
       title="Copy"
     >
-      {copied ? <CheckCircle className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
+      {copied ? <CheckCircle className="w-3.5 h-3.5 text-success" /> : <ClipboardCopy className="w-3.5 h-3.5" />}
     </button>
   )
 }
@@ -152,7 +152,7 @@ export default function FileAnalyzer(): React.JSX.Element {
                 <Button
                   size="sm"
                   variant="outline"
-                  icon={<Download className="w-3.5 h-3.5" />}
+                  icon={<FileOutput className="w-3.5 h-3.5" />}
                   onClick={() => exportJSON(result, `${result.name}-analysis`)}
                 >
                   Export JSON

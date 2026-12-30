@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { FileText, Download, Eye, Printer } from 'lucide-react'
+import { FileText, FileCode, FileDown, ScanEye } from 'lucide-react'
 import { Card, CardHeader, CardTitle } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Badge } from '../components/ui/Badge'
@@ -104,8 +104,8 @@ export default function Reports(): React.JSX.Element {
         </div>
         {previewHtml && (
           <div className="flex gap-2">
-            <Button size="sm" variant="ghost" icon={<Download className="w-3.5 h-3.5" />} onClick={exportHTML}>Export HTML</Button>
-            <Button size="sm" variant="primary" icon={<Printer className="w-3.5 h-3.5" />} onClick={exportPDF} loading={generating}>Export PDF</Button>
+            <Button size="sm" variant="ghost" icon={<FileCode className="w-3.5 h-3.5" />} onClick={exportHTML}>Export HTML</Button>
+            <Button size="sm" variant="primary" icon={<FileDown className="w-3.5 h-3.5" />} onClick={exportPDF} loading={generating}>Export PDF</Button>
           </div>
         )}
       </div>
@@ -206,7 +206,7 @@ export default function Reports(): React.JSX.Element {
 
           <Button
             variant="primary"
-            icon={<Eye className="w-4 h-4" />}
+            icon={<ScanEye className="w-4 h-4" />}
             onClick={generate}
             loading={generating}
             disabled={!opts.case_id}
@@ -239,8 +239,8 @@ export default function Reports(): React.JSX.Element {
                 <span className="text-xs font-medium text-white">Report Preview</span>
                 <div className="flex gap-2">
                   <Badge variant="primary">HTML</Badge>
-                  <Button size="xs" variant="ghost" icon={<Download className="w-3 h-3" />} onClick={exportHTML}>Save HTML</Button>
-                  <Button size="xs" variant="primary" icon={<Printer className="w-3 h-3" />} onClick={exportPDF} loading={generating}>PDF</Button>
+                  <Button size="xs" variant="ghost" icon={<FileCode className="w-3 h-3" />} onClick={exportHTML}>Save HTML</Button>
+                  <Button size="xs" variant="primary" icon={<FileDown className="w-3 h-3" />} onClick={exportPDF} loading={generating}>PDF</Button>
                 </div>
               </div>
               <iframe

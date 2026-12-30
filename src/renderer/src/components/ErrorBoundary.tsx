@@ -1,5 +1,5 @@
 import React from 'react'
-import { AlertTriangle, RefreshCw } from 'lucide-react'
+import { AlertTriangle, RotateCw } from 'lucide-react'
 
 interface Props {
   children: React.ReactNode
@@ -42,7 +42,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
             }}
             className="mt-6 flex items-center gap-2 px-4 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium transition-colors"
           >
-            <RefreshCw className="w-4 h-4" />
+            <RotateCw className="w-4 h-4" />
             Reload Application
           </button>
         </div>

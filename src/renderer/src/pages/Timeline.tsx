@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Clock, FolderOpen, Download, Filter } from 'lucide-react'
+import { Clock, FolderOpen, Filter, FileOutput, FolderSearch } from 'lucide-react'
 import { Card, CardHeader, CardTitle } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Badge } from '../components/ui/Badge'
@@ -95,7 +95,7 @@ export default function Timeline(): React.JSX.Element {
         </div>
         <div className="flex gap-2">
           {result && (
-            <Button size="sm" variant="ghost" icon={<Download className="w-3.5 h-3.5" />} onClick={exportCSV}>
+            <Button size="sm" variant="ghost" icon={<FileOutput className="w-3.5 h-3.5" />} onClick={exportCSV}>
               Export CSV
             </Button>
           )}
@@ -112,7 +112,7 @@ export default function Timeline(): React.JSX.Element {
             placeholder="/path/to/directory"
             className="flex-1"
           />
-          <Button variant="outline" icon={<FolderOpen className="w-4 h-4" />} onClick={browse}>Browse</Button>
+          <Button variant="outline" icon={<FolderSearch className="w-4 h-4" />} onClick={browse}>Browse</Button>
           <Button variant="primary" onClick={scan} loading={loading} disabled={!dirPath}>Scan</Button>
         </div>
       </Card>

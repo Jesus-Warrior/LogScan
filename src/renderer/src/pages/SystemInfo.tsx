@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Monitor, RefreshCw, Cpu, MemoryStick, HardDrive, Network, Activity } from 'lucide-react'
+import { Monitor, Cpu, MemoryStick, HardDrive, Network, Activity, RotateCw } from 'lucide-react'
 import { Card, CardHeader, CardTitle } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Badge } from '../components/ui/Badge'
@@ -53,7 +53,7 @@ export default function SystemInfo(): React.JSX.Element {
           <Monitor className="w-5 h-5 text-primary-400" />
           <h1 className="text-lg font-bold text-white">Live System Information</h1>
         </div>
-        <Button variant="primary" icon={loading ? undefined : <RefreshCw className="w-4 h-4" />} loading={loading} onClick={collect}>
+        <Button variant="primary" icon={loading ? undefined : <RotateCw className="w-4 h-4" />} loading={loading} onClick={collect}>
           {data ? 'Refresh' : 'Collect System Info'}
         </Button>
       </div>

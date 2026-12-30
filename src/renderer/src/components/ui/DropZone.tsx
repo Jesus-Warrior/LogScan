@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Upload, FolderOpen } from 'lucide-react'
+import { FolderSearch, FileInput } from 'lucide-react'
 import { cn } from '../../lib/cn'
 import { api } from '../../lib/api'
 
@@ -54,7 +54,7 @@ export function DropZone({ onFiles, accept, multiple = false, directory = false,
       )}
     >
       <div className="w-12 h-12 rounded-2xl bg-surface-3 border border-surface-4 flex items-center justify-center">
-        {directory ? <FolderOpen className="w-6 h-6 text-primary-400" /> : <Upload className="w-6 h-6 text-primary-400" />}
+        {directory ? <FolderSearch className="w-6 h-6 text-primary-400" /> : <FileInput className="w-6 h-6 text-primary-400" />}
       </div>
       <div>
         <p className="text-sm font-medium text-white">{label ?? (directory ? 'Drop a folder or click to browse' : 'Drop files or click to browse')}</p>

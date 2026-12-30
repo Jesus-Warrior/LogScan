@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Activity, Search, Shield, CheckCircle, XCircle, Download, FileDown, FileUp } from 'lucide-react'
+import { Activity, Search, Shield, CheckCircle, XCircle, FileOutput, FileKey, FileCheck } from 'lucide-react'
 import { Card, CardHeader, CardTitle } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Badge } from '../components/ui/Badge'
@@ -105,7 +105,7 @@ export default function ActivityLog(): React.JSX.Element {
           <Button
             size="sm"
             variant="ghost"
-            icon={<Download className="w-3.5 h-3.5" />}
+            icon={<FileOutput className="w-3.5 h-3.5" />}
             onClick={() => exportCSV(filtered as unknown as Record<string, unknown>[], 'activity-log',
               ['id', 'event_type', 'description', 'timestamp', 'row_hash', 'prev_hash'])}
             disabled={filtered.length === 0}
@@ -115,7 +115,7 @@ export default function ActivityLog(): React.JSX.Element {
           <Button
             size="sm"
             variant="ghost"
-            icon={<Download className="w-3.5 h-3.5" />}
+            icon={<FileOutput className="w-3.5 h-3.5" />}
             onClick={() => exportJSON(filtered, 'activity-log')}
             disabled={filtered.length === 0}
           >
@@ -130,10 +130,10 @@ export default function ActivityLog(): React.JSX.Element {
           >
             Verify Integrity
           </Button>
-          <Button size="sm" variant="outline" icon={<FileDown className="w-3.5 h-3.5" />} onClick={exportManifest}>
+          <Button size="sm" variant="outline" icon={<FileKey className="w-3.5 h-3.5" />} onClick={exportManifest}>
             Export Checkpoint
           </Button>
-          <Button size="sm" variant="outline" icon={<FileUp className="w-3.5 h-3.5" />} onClick={verifyManifest}>
+          <Button size="sm" variant="outline" icon={<FileCheck className="w-3.5 h-3.5" />} onClick={verifyManifest}>
             Verify Checkpoint
           </Button>
         </div>

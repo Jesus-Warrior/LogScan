@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Crosshair, FolderOpen, Download, Filter, AlertTriangle, RotateCcw } from 'lucide-react'
+import { Crosshair, Filter, AlertTriangle, FileOutput, FilePlus2, FolderSearch } from 'lucide-react'
 import { Card, CardHeader, CardTitle } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Badge } from '../components/ui/Badge'
@@ -144,8 +144,8 @@ export default function IOCHunter(): React.JSX.Element {
         </div>
         {result && (
           <div className="flex gap-2">
-            <Button size="sm" variant="ghost" icon={<Download className="w-3.5 h-3.5" />} onClick={exportCSV}>Export CSV</Button>
-            <Button size="sm" variant="outline" icon={<RotateCcw className="w-3.5 h-3.5" />} onClick={reset}>New File</Button>
+            <Button size="sm" variant="ghost" icon={<FileOutput className="w-3.5 h-3.5" />} onClick={exportCSV}>Export CSV</Button>
+            <Button size="sm" variant="outline" icon={<FilePlus2 className="w-3.5 h-3.5" />} onClick={reset}>New File</Button>
           </div>
         )}
       </div>
@@ -161,7 +161,7 @@ export default function IOCHunter(): React.JSX.Element {
               placeholder="/path/to/any/file"
               className="flex-1"
             />
-            <Button variant="outline" icon={<FolderOpen className="w-4 h-4" />} onClick={browse}>Browse</Button>
+            <Button variant="outline" icon={<FolderSearch className="w-4 h-4" />} onClick={browse}>Browse</Button>
             <Button variant="primary" onClick={() => hunt()} loading={loading} disabled={!filePath}>Hunt IOCs</Button>
           </div>
         </Card>

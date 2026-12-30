@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Globe, RefreshCw, Clock, Download, AlertTriangle } from 'lucide-react'
+import { Globe, Clock, AlertTriangle, FileOutput, RotateCw } from 'lucide-react'
 import { Card, CardHeader, CardTitle } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Badge } from '../components/ui/Badge'
@@ -107,16 +107,16 @@ export default function BrowserArtifacts(): React.JSX.Element {
         <div className="flex gap-2">
           {data && (
             <>
-              <Button size="sm" variant="ghost" icon={<Download className="w-3.5 h-3.5" />}
+              <Button size="sm" variant="ghost" icon={<FileOutput className="w-3.5 h-3.5" />}
                 onClick={() => exportCSV(
                   filteredHistory as unknown as Record<string, unknown>[],
                   'browser-history', ['visit_time', 'browser', 'title', 'url', 'visit_count']
                 )}>Export History</Button>
-              <Button size="sm" variant="ghost" icon={<Download className="w-3.5 h-3.5" />}
+              <Button size="sm" variant="ghost" icon={<FileOutput className="w-3.5 h-3.5" />}
                 onClick={() => exportJSON(data, 'browser-artifacts')}>Export All</Button>
             </>
           )}
-          <Button variant="primary" icon={loading ? undefined : <RefreshCw className="w-4 h-4" />} loading={loading} onClick={collect}>
+          <Button variant="primary" icon={loading ? undefined : <RotateCw className="w-4 h-4" />} loading={loading} onClick={collect}>
             {data ? 'Refresh' : 'Collect Browser Data'}
           </Button>
         </div>

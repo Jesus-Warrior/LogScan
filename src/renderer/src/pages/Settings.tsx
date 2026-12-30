@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Settings2, Save, Database, Download, Upload, Palette, Check, Trash2 } from 'lucide-react'
+import { Settings2, Database, Palette, Check, SaveAll, Eraser, DatabaseBackup, ArchiveRestore } from 'lucide-react'
 import { Card, CardHeader, CardTitle } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Badge } from '../components/ui/Badge'
@@ -128,7 +128,7 @@ export default function Settings(): React.JSX.Element {
           <Settings2 className="w-5 h-5 text-primary-400" />
           <h1 className="text-lg font-bold text-white">Settings</h1>
         </div>
-        <Button variant="primary" icon={<Save className="w-4 h-4" />} onClick={save} loading={saving}>
+        <Button variant="primary" icon={<SaveAll className="w-4 h-4" />} onClick={save} loading={saving}>
           Save Settings
         </Button>
       </div>
@@ -224,7 +224,7 @@ export default function Settings(): React.JSX.Element {
             placeholder={settings.vt_api_key_configured ? 'A key is saved securely. Enter a new key to replace it.' : 'Enter your VT API key…'}
           />
           {settings.vt_api_key_configured && (
-            <Button size="xs" variant="ghost" icon={<Trash2 className="w-3 h-3" />} onClick={() => { setClearApiKey(true); set('vt_api_key', '') }}>
+            <Button size="xs" variant="ghost" icon={<Eraser className="w-3 h-3" />} onClick={() => { setClearApiKey(true); set('vt_api_key', '') }}>
               Remove saved key
             </Button>
           )}
@@ -306,8 +306,8 @@ export default function Settings(): React.JSX.Element {
         <CardHeader>
           <CardTitle>Database</CardTitle>
           <div className="flex gap-2">
-            <Button size="xs" variant="outline" icon={<Download className="w-3 h-3" />}>Backup</Button>
-            <Button size="xs" variant="ghost" icon={<Upload className="w-3 h-3" />}>Restore</Button>
+            <Button size="xs" variant="outline" icon={<DatabaseBackup className="w-3 h-3" />}>Backup</Button>
+            <Button size="xs" variant="ghost" icon={<ArchiveRestore className="w-3 h-3" />}>Restore</Button>
           </div>
         </CardHeader>
         <div className="space-y-2 text-sm">

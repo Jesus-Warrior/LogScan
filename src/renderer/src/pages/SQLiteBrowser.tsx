@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Database, FolderOpen, Play, Table2, Download, RotateCcw } from 'lucide-react'
+import { Database, Table2, FileOutput, FilePlus2, FolderSearch, CirclePlay } from 'lucide-react'
 import { Card, CardHeader, CardTitle } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Badge } from '../components/ui/Badge'
@@ -109,7 +109,7 @@ export default function SQLiteBrowser(): React.JSX.Element {
         {dbInfo && (
           <div className="flex gap-2">
             {queryResult && (
-              <Button size="sm" variant="ghost" icon={<Download className="w-3.5 h-3.5" />}
+              <Button size="sm" variant="ghost" icon={<FileOutput className="w-3.5 h-3.5" />}
                 onClick={() => {
                   const rows = queryResult.rows.map(r => {
                     const obj: Record<string, unknown> = {}
@@ -119,7 +119,7 @@ export default function SQLiteBrowser(): React.JSX.Element {
                   exportCSV(rows, 'sqlite-query', queryResult.columns)
                 }}>Export Results</Button>
             )}
-            <Button size="sm" variant="outline" icon={<RotateCcw className="w-3.5 h-3.5" />} onClick={reset}>New Database</Button>
+            <Button size="sm" variant="outline" icon={<FilePlus2 className="w-3.5 h-3.5" />} onClick={reset}>New Database</Button>
           </div>
         )}
       </div>
@@ -135,7 +135,7 @@ export default function SQLiteBrowser(): React.JSX.Element {
               placeholder="/path/to/database.db"
               className="flex-1"
             />
-            <Button variant="outline" icon={<FolderOpen className="w-4 h-4" />} onClick={browse}>Browse</Button>
+            <Button variant="outline" icon={<FolderSearch className="w-4 h-4" />} onClick={browse}>Browse</Button>
             <Button variant="primary" onClick={() => open()} loading={loading} disabled={!filePath}>Open</Button>
           </div>
         </Card>
@@ -235,7 +235,7 @@ export default function SQLiteBrowser(): React.JSX.Element {
                 />
                 <Button
                   variant="primary"
-                  icon={running ? undefined : <Play className="w-4 h-4" />}
+                  icon={running ? undefined : <CirclePlay className="w-4 h-4" />}
                   loading={running}
                   onClick={() => runQuery()}
                   disabled={!query.trim()}
